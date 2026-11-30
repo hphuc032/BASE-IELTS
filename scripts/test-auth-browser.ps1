@@ -12,12 +12,13 @@ try {
         $env:SPRING_APPLICATION_ADMIN_ENABLED = 'true'
         $env:SERVER_SHUTDOWN = 'graceful'
     }
-    foreach ($line in $(if (!$env:BASE_TEST_WSL_FIXTURE_ROOT) { Get-Content .env })) {
+    $isolated = $env:BASE_TEST_WSL_FIXTURE_ROOT -or $env:BASE_TEST_M1_FIXTURE_CONTAINER
+    foreach ($line in $(if (!$isolated) { Get-Content .env })) {
         if ($line -match '^(BASE_DB_(?:RUNTIME_USER|RUNTIME_PASSWORD))=(.+)$') {
             [Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process')
         }
     }
-    $fixturePort = if ($env:BASE_TEST_WSL_FIXTURE_ROOT) { $env:BASE_TEST_WSL_JDBC_PORT } else { 5432 }
+    $fixturePort = if ($isolated) { $env:BASE_TEST_WSL_JDBC_PORT } else { 5432 }
     $env:BASE_DB_JDBC_URL="jdbc:postgresql://127.0.0.1:${fixturePort}/$FixtureDatabase"
     $env:BASE_BACKEND_PORT='18083'
     $env:BASE_BACKEND_ORIGIN='http://127.0.0.1:18083'
@@ -32,7 +33,6 @@ try {
     if ($ActiveShutdown) {
         $env:BASE_ACCEPTANCE_DATABASE=$FixtureDatabase
         $env:BASE_ACCEPTANCE_APPLICATION_NAME="m1-cutover-$id"
-        $fixturePort = if ($env:BASE_TEST_WSL_FIXTURE_ROOT) { $env:BASE_TEST_WSL_JDBC_PORT } else { 5432 }
     $env:BASE_DB_JDBC_URL += "?ApplicationName=$env:BASE_ACCEPTANCE_APPLICATION_NAME"
     }
     $seed=@"

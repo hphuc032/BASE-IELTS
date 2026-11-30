@@ -1,5 +1,51 @@
 # M2 integration checkpoint · 2026-11-27
 
+## 2026-11-30 PO-19 intake
+
+The local `codex/m2.3-exercise` branch is at `c58bc782b4d303294b7552d9d1f7c6b40d04e00b` with an empty index and no upstream. The live GitHub lookup returned only the accepted `codex/m2-integration` ref at that SHA. All 23 migration SHA-256 values and Flyway checksums matched. The final workload uses V22 under the PO-19 maximum PUT limits of 220/300 ms p95/p99. [Current acceptance record](M2.3-ACCEPTANCE.md)
+
+## Final database remediation
+
+The [forensic baseline](M2.3-REMEDIATION-BASELINE.md#final-database-remediation-intake) matches the PO-18 candidate on `codex/m2.3-exercise`. Agent A profiled V22 and benchmarked the single-pass validator. Agent B independently wrote the verification oracle. The Integration Owner recovered and ran the prepared oracle and projection benchmarks in disposable copies after the agents reached their execution limits. All tested designs failed maximum PUT. The migration ledger ends at V22, with V18 and V19 reserved and V23 unallocated. [Results and exact hashes](M2.3-DATABASE-ROOT-CAUSE.md)
+
+## 2026-11-30 PO-18 final intake
+
+Branch `codex/m2.3-exercise` started at accepted HEAD `c58bc782b4d303294b7552d9d1f7c6b40d04e00b` with an empty index. Tracked migration and architecture diffs were empty. Raw V20–V22 hashes matched the reviewed candidate. PO-18 Option B changes maximum Exercise PUT at 512 KiB and Passage list GET to 150/250 ms p95/p99. Normal Exercise PUT and Catalog PO-09 remain 100/200 ms. Catalog PO-10 and the other operation budgets stay in force. [Decision register](M2-DECISION-REGISTER.md)
+
+The corrected PO-18 candidate failed maximum Exercise PUT on both histories. GitHub's live ref check returned the accepted `codex/m2-integration` at `c58bc782b4d303294b7552d9d1f7c6b40d04e00b` and no `codex/m2.3-exercise` ref. The local index remains empty. [Exact candidate and results](M2.3-ACCEPTANCE.md)
+
+## 2026-11-30 PO-16 and PO-17 execution
+
+PO-16 restored Docker Engine 29.4.3 after inspection showed its Linux engine and WSL backend stopped. Docker reported no running containers after startup. The existing development container stayed exited and its data volume was mounted read-only in a disposable network-isolated process for a control-file fingerprint. The `-ExerciseRegression` runner used pinned image `sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7` and PostgreSQL 17.12. Fresh and V17.3-upgrade databases in `base-ielts-staff-test-43395c80e45d433794dea498ca5be160` validated through V22 and reran with zero new migrations. All 58 test executions passed with no skips. This run precedes the new concurrency and performance handoffs.
+
+PO-17 defers PO-13 and excludes legacy frozen Reading imports from M2.3 acceptance. Exact-edition fixture verification remains mandatory. [Decisions](M2-DECISION-REGISTER.md#2026-11-30-final-execution-decisions) · [Deferred work item](M2-OPEN-QUESTIONS.md#deferred-po-13-inventory)
+
+After Agent B's verified test handoff, the final `-ExerciseRegression` run executed 70 tests with no failures or skips. The integrated wire command exited 1. Maximum authenticated PUT p95/p99 was 139.000/187.770 ms fresh and 142.736/178.749 ms on upgrade. Both series completed 120 requests with two workers. JDBC round trips p95 exceeded the full 100 ms budget. The Java optimization remained isolated. [Performance measurements](M2.3-PERFORMANCE-REPORT.md#po-16-integrated-acceptance-run)
+
+## 2026-11-30 M2.3 release blocker remediation
+
+The final intake compared the agent worktrees and the integrated source manifest while the index was empty. V20–V22 match the incoming candidate hashes. The runtime recheck found both Docker engine pipes unavailable and no usable isolated PostgreSQL 17.12 alternative. The final frontend lint, TypeScript and webpack production build exited 0. PO-13 remains blocked on an authoritative read-only source and exact-edition mapping. [Final acceptance gate matrix](M2.3-ACCEPTANCE-REPORT.md) · [Performance evidence](M2.3-PERFORMANCE-REPORT.md)
+
+The remediation preserved the accepted HEAD and the V20–V22 candidate SQL. The source manifest inventories 38 incoming files and excludes itself. The fresh and V17.3 upgrade regression passed 58 combined tests and two V20 storage tests. The two prior Medium findings are resolved for the reviewed V22 by manual review and direct-writer PostgreSQL evidence. The maximum Exercise PUT still fails G03, and PO-13 remains blocked. The [acceptance report](M2.3-ACCEPTANCE-REPORT.md) records the current gate matrix, fixtures and performance evidence.
+
+## 2026-11-29 M2.3 work in progress
+
+The accepted M2.1/M2.2 baseline is `c58bc782b4d303294b7552d9d1f7c6b40d04e00b`. M2.3 work is on local `codex/m2.3-exercise`. The Product Owner authorized implementation and reserved V18 and V19. The migration ledger assigns V20 storage, V21 shared audit and Passage reference protection, and V22 scoped Exercise authoring. The migration candidates remain uncommitted.
+
+**PASS:** The V22 candidate recorded in [implementation progress](M2-IMPLEMENTATION-PROGRESS.md#composed-v22-regression-and-performance-observation) passed 56 PostgreSQL 17.12 test executions across fresh and V17.3 upgrade fixtures, with no failures, errors or skips. The tests cover typed audit, rollback, guarded validation, Evidence/Passage races, Catalog and Reading regression, and account-fence materialization. Earlier V20 independent storage tests also passed fresh and populated upgrade.
+
+**FAIL:** The 512 KiB maximum Exercise HTTP PUT exceeded the p95 and p99 thresholds in both the initial concurrent-test run and an uncontended reproduction. The current candidate remains under investigation. A separate intermediate JSON-copy optimization did not improve the observed gate and was not integrated.
+
+A PostgreSQL `track_functions=all` diagnostic on the unchanged V22 candidate reproduced maximum PUT p95 182.028 ms and p99 191.051 ms. Function statistics recorded substantial time in graph validation, insertion, deletion, immutable-child guards and draft materialization. The diagnostic included profiling overhead and is retained separately from the acceptance measurement. The unmodified candidate's uncontended p95/p99 was 172.439/201.590 ms.
+
+A second isolated candidate expressed the text validation function in SQL with the same intended checks. Its fresh bridge tests passed five of five, but its profiled maximum PUT remained above the p95 gate at 177.151 ms. The candidate was not integrated. These measurements do not establish a production capacity or authorize a change to the PO-14 envelope.
+
+**BLOCKED:** PO-13 inventory cannot start without an authoritative source, read-only access and exact-edition manifest. No production inventory result is asserted.
+
+**PASS:** The latest M1 clean verify discovered 118 tests, with 84 passed and 34 opt-in skips. The isolated fixture verified four audited recoveries. Frontend lint and production build passed. Edge standard, forced cutover and graceful cutover each passed once. Details are in [implementation progress](M2-IMPLEMENTATION-PROGRESS.md#composed-v22-regression-and-performance-observation).
+
+**NOT TESTED:** Final Exercise HTTP acceptance after remediation and a security review of the final candidate. Codex Security diff-scan preflight did not resolve this checkout's HEAD, although shell Git did. Product Owner acceptance and release approval remain outstanding. No production routes, provisioning or deployment are authorized.
+
 **Integration Owner** · M2.1 Catalog **BLOCKED** · M2.2 Reading **BLOCKED**.
 
 ## V16 forensic record

@@ -1,11 +1,20 @@
 param(
-    [Parameter(Mandatory)][ValidatePattern('^/tmp/base-ielts-pg1712-[A-Za-z0-9]{8}$')][string]$FixtureRoot,
+    [Parameter(Mandatory,ParameterSetName='Wsl')][ValidatePattern('^/tmp/base-ielts-pg1712-[A-Za-z0-9]{8}$')][string]$FixtureRoot,
+    [Parameter(Mandatory,ParameterSetName='Docker')][ValidatePattern('^base-ielts-staff-test-[a-f0-9]{32}$')][string]$FixtureContainer,
     [ValidateRange(1024,65535)][int]$Port = 55481,
     [ValidateRange(1024,65535)][int]$JdbcPort = $Port
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $env:BASE_TEST_WSL_FIXTURE_ROOT = $FixtureRoot
+$env:BASE_TEST_M1_FIXTURE_CONTAINER = $FixtureContainer
+if ($FixtureContainer) {
+    $mounts = docker inspect --format '{{json .HostConfig.Tmpfs}}' $FixtureContainer
+    if ($LASTEXITCODE -or $mounts -notmatch '"/var/lib/postgresql/data"') { throw 'Expected a Docker fixture with isolated temporary data storage.' }
+    $binding = docker port $FixtureContainer 5432/tcp
+    if ($LASTEXITCODE -or $binding -notmatch '^127\.0\.0\.1:([0-9]+)$') { throw 'Expected a loopback-only fixture port.' }
+    $JdbcPort = [int]$Matches[1]
+}
 $env:BASE_TEST_WSL_FIXTURE_PORT = [string]$Port
 $env:BASE_TEST_WSL_JDBC_PORT = [string]$JdbcPort
 . (Join-Path $PSScriptRoot 'm1-fixture-psql.ps1')
@@ -16,8 +25,9 @@ function Invoke-FixtureSetup([string]$Database, [string]$Sql) {
 }
 
 $server = Invoke-M1FixturePsql -XAtq -v ON_ERROR_STOP=1 -U postgres -d postgres -c "select current_setting('server_version_num') || '|' || current_setting('data_directory')"
-if ($LASTEXITCODE -or $server -ne "170012|$FixtureRoot/data") {
-    throw 'Expected a dedicated PostgreSQL 17.12 WSL instance.'
+if ($LASTEXITCODE -or ($FixtureRoot -and $server -ne "170012|$FixtureRoot/data") -or
+    ($FixtureContainer -and $server -ne '170012|/var/lib/postgresql/data')) {
+    throw 'Expected a dedicated PostgreSQL 17.12 instance.'
 }
 $env:BASE_DB_RUNTIME_USER = 'base_ielts_runtime'
 $env:BASE_DB_RUNTIME_PASSWORD = [Guid]::NewGuid().ToString('N')
@@ -52,7 +62,11 @@ BASE_DB_RUNTIME_PASSWORD=$env:BASE_DB_RUNTIME_PASSWORD
 BASE_DB_MIGRATION_USER=$env:BASE_DB_MIGRATION_USER
 BASE_DB_MIGRATION_PASSWORD=$env:BASE_DB_MIGRATION_PASSWORD
 "@ | Set-Content -LiteralPath $settings
-        & scripts/initialize-dev-db.ps1 -SettingsFile $settings -WslFixtureRoot $FixtureRoot -WslPort $Port
+        if ($FixtureContainer) {
+            & scripts/initialize-dev-db.ps1 -SettingsFile $settings -FixtureContainer $FixtureContainer
+        } else {
+            & scripts/initialize-dev-db.ps1 -SettingsFile $settings -WslFixtureRoot $FixtureRoot -WslPort $Port
+        }
         Invoke-FixtureSetup postgres @"
 ALTER ROLE base_ielts_runtime PASSWORD '$env:BASE_DB_RUNTIME_PASSWORD';
 ALTER ROLE base_ielts_migration PASSWORD '$env:BASE_DB_MIGRATION_PASSWORD';
@@ -80,8 +94,12 @@ Get-Content backend/m2-wsl-m1.log -Tail 10
 npm --prefix frontend run lint *> backend/m2-wsl-frontend.log
 $frontendExit = $LASTEXITCODE
 if (!$frontendExit) {
+    & frontend/node_modules/.bin/tsc.cmd --noEmit -p frontend/tsconfig.json *>> backend/m2-wsl-frontend.log
+    $frontendExit = $LASTEXITCODE
+}
+if (!$frontendExit) {
     $env:BASE_BACKEND_ORIGIN = 'http://127.0.0.1:18083'
-    npm --prefix frontend run build *>> backend/m2-wsl-frontend.log
+    npm --prefix frontend run build -- --webpack *>> backend/m2-wsl-frontend.log
     $frontendExit = $LASTEXITCODE
 }
 Write-Output "Frontend exit: $frontendExit"
@@ -89,11 +107,11 @@ if ($frontendExit -or $m1Exit) { exit 1 }
 
 $edgeExit = 0
 foreach ($mode in @('standard', 'forced', 'graceful')) {
-    $flags = switch ($mode) {
-        'standard' { @() }
+    $flags = @(switch ($mode) {
+        'standard' { @('-Https') }
         'forced' { @('-Https', '-ActiveShutdown') }
         'graceful' { @('-Https', '-ActiveShutdown', '-GracefulShutdown') }
-    }
+    })
     pwsh -NoProfile -File scripts/test-auth-browser.ps1 -FixtureDatabase $edge @flags *> "backend/m2-wsl-edge-$mode.log"
     $code = $LASTEXITCODE
     Write-Output "Edge $mode in $edge exit: $code"

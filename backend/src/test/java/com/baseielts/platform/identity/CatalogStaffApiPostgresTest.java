@@ -57,7 +57,7 @@ class CatalogStaffApiPostgresTest {
     @BeforeEach
     void setup() {
         String url = System.getenv("BASE_TEST_STAFF_DB");
-        assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/staff_(fresh|upgrade)_[0-9a-f]{32}"));
+        assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/staff_(?:exercise_)?(fresh|upgrade)_[0-9a-f]{32}"));
         ownerSource = new DriverManagerDataSource(url, "postgres", System.getenv("BASE_TEST_STAFF_OWNER_PASSWORD"));
         owner = new JdbcTemplate(ownerSource);
         readerPool = pool(url, "content_staff_reader", "BASE_TEST_STAFF_READER_PASSWORD");

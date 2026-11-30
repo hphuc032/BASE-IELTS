@@ -68,3 +68,31 @@ Measure normal workload and overload separately. Exclude overload 503 responses 
 | --- | --- | --- |
 | PO-11 | APPROVED · Option A | Initial Catalog operations support 20,000 Courses, 24 Levels per Course and 256 Lessons per Level. Dedicated pools have three reader and two writer connections with no waiting queue. The API limits are page size 50, page index 99 and 100 Unicode scalar values in search. Normal HTTP must meet PO-09. Overload must meet PO-10. These are operational limits and the existing API bounds. No new database cardinality constraints were authorized. |
 | PO-12 | APPROVED · Option A | After all release gates pass, create a reviewed checkpoint on the designated integration feature branch, push to GitHub, verify the exact remote SHA and publish the acceptance documentation. Main merge, production deployment, production provisioning and public route activation require separate approval. |
+
+## 2026-11-29 M2.3 inventory, benchmarks and implementation approvals
+
+Source is the Product Owner's M2.3 Integration Owner Master Execution Directive supplied on 2026-11-29.
+
+| Decision | Status | Scope and acceptance |
+| --- | --- | --- |
+| PO-13 | APPROVED · Option A | Inventory imported frozen Passage editions against an authoritative import manifest and a consistent read-only snapshot. Export only edition identity, provenance and counts. Classify the accepted 32-paragraph and two-translations-per-paragraph boundaries. Record BLOCKED if the source, principal or edition mapping is unavailable. |
+| PO-14 | APPROVED · Option A | Initial M2.3 benchmark and validation baseline is 20 groups, 100 questions, 100 total points and 512 KiB canonical graph. Measure normal, maximum and one-over cases with the approved HTTP latency budgets where applicable. Evidence fan-out requires a proposal and measured evidence. No automatic database cardinality constraint. |
+| PO-15 | APPROVED · Option A | Implement M2.3 on a dedicated feature branch after reviewing dependencies and allocating migration ownership. Acceptance requires PostgreSQL 17.12 migration, exact membership, authorization, transaction and rollback, independent review, G03 and regression evidence. Publication and production remain gated. |
+
+The Product Owner's subsequent confirmation on 2026-11-29 lifts the discovery-only restriction for implementation in the isolated M2.3 worktrees. Agent B owns V20. Agent A and the Integration Owner own V21 and V22. Acceptance and feature release require a separate final decision. PO-13 permits collecting source and relationship metadata, including paragraph and translation record identities, for review before any import or transformation. It requires verified source provenance and read-only access. Development and synthetic fixtures do not establish source authority.
+
+## 2026-11-30 final execution decisions
+
+| Decision | Status | Scope |
+| --- | --- | --- |
+| PO-16 | APPROVED · Option A | Start Docker Desktop when safe for disposable PostgreSQL 17.12 verification. Inspect the environment before startup, preserve unrelated workloads and volumes, and verify fixture identity, Flyway history and checksums. |
+| PO-17 | APPROVED · Option A | Defer PO-13 and exclude legacy frozen Reading imports from M2.3 acceptance. Preserve all historical editions and test exact Passage edition pinning with isolated fixture data. |
+| PO-18 | APPROVED · Option B | Normal Exercise PUT keeps p95 ≤100 ms and p99 ≤200 ms. Maximum Exercise PUT at 512 KiB and Passage list GET each use p95 ≤150 ms and p99 ≤250 ms. All other budgets, Catalog PO-09 and Catalog PO-10 remain in effect. Apply the revised budgets to fresh measurements of the final candidate. |
+
+The subsequent database remediation used the same PO-18 limits. The proposed V23 single-pass validator failed its conditional performance check and remains unallocated. [Migration ledger](M2.1-MIGRATION-OWNERSHIP.md#proposed-m23-database-remediation-allocation)
+
+### 30 November 2026 · PO-19 feature release directive
+
+**PO-19 · APPROVED · Option A.** The Product Owner's M2.3 Final Acceptance & Feature Release directive supersedes only the maximum 512 KiB Exercise PUT budget, from 150/250 ms to 220/300 ms p95/p99. Each PostgreSQL 17.12 history, fresh through V22 and V17.3-to-V22 upgrade, must meet both limits independently with 120 measured authenticated HTTP requests at concurrency two and zero failed requests. Normal Exercise PUT stays at 100/200 ms, Passage list GET at 150/250 ms, and Catalog reads at 100/200 ms. PO-10 overload, authorization, CAS, typed audit, Evidence integrity and rollback remain required. V23 has no allocation. [Performance report](M2.3-PERFORMANCE-REPORT.md)
+
+PO-13 is **DEFERRED** under PO-17. Its original approval and provenance requirements remain recorded above for the deferred work. [Deferred inventory work item](M2-OPEN-QUESTIONS.md#deferred-po-13-inventory)

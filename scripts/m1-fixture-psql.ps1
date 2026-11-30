@@ -7,6 +7,11 @@ function Invoke-M1FixturePsql {
             throw 'Expected a dedicated WSL PostgreSQL fixture.'
         }
         $input | wsl.exe -d Ubuntu -- "$fixtureRoot/runtime/bin/psql" -h "$fixtureRoot/socket" -p $fixturePort @args
+    } elseif ($env:BASE_TEST_M1_FIXTURE_CONTAINER) {
+        if ($env:BASE_TEST_M1_FIXTURE_CONTAINER -cnotmatch '^base-ielts-staff-test-[a-f0-9]{32}$') {
+            throw 'Expected a dedicated Docker PostgreSQL fixture.'
+        }
+        $input | docker exec -i $env:BASE_TEST_M1_FIXTURE_CONTAINER psql @args
     } else {
         $input | docker compose exec -T postgres psql @args
     }

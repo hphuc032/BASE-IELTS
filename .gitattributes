@@ -3,3 +3,6 @@ backend/src/main/resources/db/migration/V17_3__reading_staff_authoring.sql -text
 backend/src/main/resources/db/migration/V17__catalog_point_lookups.sql -text
 backend/src/main/resources/db/migration/V17_1__catalog_parent_lookups.sql -text
 backend/src/main/resources/db/migration/V17_2__reading_lesson_placement.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+backend/src/main/resources/db/migration/V20__reading_exercise_storage.sql -text
+backend/src/main/resources/db/migration/V21__exercise_audit_and_passage_evidence.sql -text
+backend/src/main/resources/db/migration/V22__exercise_staff_authoring.sql -text

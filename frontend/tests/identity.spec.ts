@@ -6,6 +6,13 @@ import { execFileSync, spawn } from "node:child_process";
 function fixturePsql(database: string): [string, string[]] {
   const fixtureRoot = process.env.BASE_TEST_WSL_FIXTURE_ROOT;
   const args = ["-XAtq", "-v", "ON_ERROR_STOP=1", "-U", "base_ielts_bootstrap", "-d", database];
+  const container = process.env.BASE_TEST_M1_FIXTURE_CONTAINER;
+  if (container) {
+    if (!/^base-ielts-staff-test-[a-f0-9]{32}$/.test(container) || !/^base_ielts_m1test_[0-9]+$/.test(database)) {
+      throw new Error("Invalid isolated Docker PostgreSQL fixture.");
+    }
+    return ["docker.exe", ["exec", "-i", container, "psql", ...args]];
+  }
   if (!fixtureRoot) {
     return ["docker.exe", ["compose", "exec", "-T", "postgres", "psql", ...args]];
   }

@@ -49,9 +49,10 @@ try {
     $env:BASE_TEST_LIFECYCLE = 'true'
     $env:BASE_TEST_POSTGRES = 'true'
     $env:MAVEN_BASEDIR = (Resolve-Path backend).Path
-    $fixturePort = if ($env:BASE_TEST_WSL_FIXTURE_ROOT) { $env:BASE_TEST_WSL_JDBC_PORT } else { 5432 }
+    $isolated = $env:BASE_TEST_WSL_FIXTURE_ROOT -or $env:BASE_TEST_M1_FIXTURE_CONTAINER
+    $fixturePort = if ($isolated) { $env:BASE_TEST_WSL_JDBC_PORT } else { 5432 }
     $env:BASE_DB_JDBC_URL = "jdbc:postgresql://127.0.0.1:${fixturePort}/$FixtureDatabase"
-    foreach ($line in $(if (!$env:BASE_TEST_WSL_FIXTURE_ROOT) { Get-Content .env })) {
+    foreach ($line in $(if (!$isolated) { Get-Content .env })) {
         if ($line -match '^(BASE_DB_(?:RUNTIME_USER|RUNTIME_PASSWORD|MIGRATION_USER|MIGRATION_PASSWORD))=(.+)$') {
             [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
         }

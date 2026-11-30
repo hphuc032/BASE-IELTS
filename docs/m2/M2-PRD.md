@@ -24,3 +24,7 @@ Course, level and lesson are approved navigational containers. Passage is readin
 P01–P06 remain approved in the [decision register](M2-DECISION-REGISTER.md). D04 is applied to the platform: it supports both Learning and Exam, and a valid ExerciseVersion may publish with LEARNING, EXAM, or both. The exact published edition owns modes and conditional Exam duration. D05 unlimited independent retakes and D09 configurable Learning feedback remain later-milestone behavior. D02 remains anonymous access to eligible PUBLIC Reading when M3 is activated. D10 remains answer-free preview when TECH-06 is approved. Neither is activated in M2.
 
 Protected staff GETs fully materialize their projections under the account fence on the same connection and transaction. The Product Owner approved the F03 receipt-only design and F04 narrow staff reader privilege contract on 2026-11-27. These are design approvals. Staff runtime authorization and database provisioning follow the approved contract only during separately authorized M2 implementation. [Approval record](M2-DECISION-REGISTER.md#product-owner-approval-record)
+
+## M2.3 final acceptance scope
+
+PO-16 authorizes disposable PostgreSQL 17.12 verification. Under PO-17, PO-13 and legacy frozen Reading imports are deferred outside M2.3 acceptance. Exercise and Evidence acceptance still requires exact Passage edition and paragraph identities in isolated fixtures and preserves historical editions. [Decision register](M2-DECISION-REGISTER.md#2026-11-30-final-execution-decisions)

@@ -161,6 +161,14 @@ class VerificationPostgresTest {
     }
 
     private static ProcessBuilder fixturePsql(String database) {
+        String container = System.getenv("BASE_TEST_M1_FIXTURE_CONTAINER");
+        if (container != null && !container.isEmpty()) {
+            if (!container.matches("base-ielts-staff-test-[a-f0-9]{32}") || !database.matches("base_ielts_m1test_[0-9]+")) {
+                throw new IllegalArgumentException("Expected a dedicated Docker PostgreSQL fixture");
+            }
+            return new ProcessBuilder("docker.exe", "exec", "-i", container, "psql",
+                "-XAtq", "-v", "ON_ERROR_STOP=1", "-U", "base_ielts_bootstrap", "-d", database);
+        }
         String root = System.getenv("BASE_TEST_WSL_FIXTURE_ROOT");
         if (root == null || root.isEmpty()) {
             return new ProcessBuilder("docker.exe", "compose", "exec", "-T", "postgres", "psql",

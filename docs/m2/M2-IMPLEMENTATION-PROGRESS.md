@@ -1,5 +1,19 @@
 # M2 implementation progress
 
+## M2.3 PO-19 final acceptance
+
+The Product Owner approved 220/300 ms p95/p99 for maximum 512 KiB Exercise PUT only. The integrated V22 candidate passed all 120 measured requests at concurrency two on both histories. Normal PUT, Passage list GET, the Catalog workload and overload, PostgreSQL, M1, frontend, Edge and independent manual security passed. [PO-19 decision](M2-DECISION-REGISTER.md) · [Acceptance matrix](M2.3-ACCEPTANCE.md#final-po-19-acceptance-matrix)
+
+## M2.3 database remediation
+
+The V22 maximum PUT control and three disposable SQL prototypes failed the PO-18 gate. The combined option achieved 170.501 ms fresh and 183.682 ms upgrade p95. Agent B's recovered checks passed for the text predicate, and projection byte comparisons passed. The release gate remains open. [Root cause](M2.3-DATABASE-ROOT-CAUSE.md)
+
+## M2.3 PO-18 Option B
+
+For the final M2.3 rerun, maximum Exercise PUT at 512 KiB and Passage list GET each use p95 ≤150 ms and p99 ≤250 ms. Normal Exercise PUT retains 100/200 ms. Catalog PO-09/PO-10 and the other operation budgets remain in force. Earlier G03 outcomes are historical. [Decision register](M2-DECISION-REGISTER.md)
+
+The corrected rerun passed functional PostgreSQL regression, normal Exercise PUT, Passage list GET and the 20,000-Course Catalog envelope on both V22 histories. Maximum PUT remains a release blocker. Fresh encountered a PostgreSQL statement timeout and returned HTTP 503. Upgrade p95 was 177.672 ms with 120 successful requests. Production source and V20–V22 retain the reviewed bytes. [PO-18 acceptance record](M2.3-ACCEPTANCE.md)
+
 ## M2.0 design release
 
 Main was advanced to `35bd9b95e2d99098f8ed9477a7ed79d4763ad4f3`. Both fetch and the live GitHub main ref returned that SHA. `feature/m2-content-foundation` began at that commit. [Design sign-off](M2-DESIGN-SIGNOFF.md) · [Roadmap](M2-IMPLEMENTATION-ROADMAP.md)
@@ -51,3 +65,41 @@ PO-11 and PO-12 are recorded. The integrated launcher now selects the approved C
 ### Dedicated PostgreSQL acceptance complete
 
 The PO-11, PO-10, graph-boundary and combined regression gates passed on separate source-built PostgreSQL 17.12. The M1 opt-in, frontend and all three Edge checks also passed. The approved local operational envelopes and fixture commands are recorded in the module reports. PO-12 covers the feature checkpoint; G01, G02 and later content milestones remain gated. [Final acceptance record](M2.1-M2.2-ACCEPTANCE.md)
+
+## 2026-11-29 M2.3 implementation intake
+
+**PASS · Passage HTTP boundary.** Offline backend Maven Wrapper `test` for `ReadingRouteBoundaryTest,PassageAuthoringContractTest` with cached Mockito 5.17.0 configured as the Surefire Java agent exited 0. Nine tests ran with zero failures, errors or skips. The tests verify the `RD010` response and the generic foreign-key failure response. The initial restricted Wrapper invocation failed before running tests.
+
+**BLOCKED · Migration composition.** Automatic approval review rejected Agent B’s V20 write in the isolated worktree, citing the earlier read-only discovery restriction. Agent A’s V21 candidate is isolated and awaits V20 for composition. V22 routine integration is pending.
+
+**NOT TESTED · Acceptance.** M2.3 PostgreSQL migrations, authorization, concurrency and rollback, PO-14 workload and Evidence fan-out, and the full release regression remain unexecuted.
+
+GitHub and the clean local checkout agreed on accepted M2.1/M2.2 SHA c58bc782b4d303294b7552d9d1f7c6b40d04e00b. V16 and V17.3 recomputed Flyway checksums are 957144442 and -574889560. All V16–V17.3 file bytes match their accepted SHA-256 pins. M2.3 uses local branch codex/m2.3-exercise. PO-13, PO-14 and PO-15 are recorded. V20–V22 ownership is in the migration ledger. Imported-Passage inventory is BLOCKED pending an authoritative snapshot/read-only principal and the import manifest with exact edition mapping. The earlier loopback probe was refused. Synthetic fixture development proceeds independently.
+
+### Product Owner implementation confirmation
+
+The Product Owner explicitly lifted the discovery-only restriction. Agent B then wrote V20 and verified that storage independently on PostgreSQL 17.12. `ExerciseStoragePostgresTest` passed once each on fresh `exercise_fresh_448fb3fdc7e9` and populated V17.3 upgrade `exercise_upgrade_448fb3fdc7e9`, with zero failures, errors or skips. V20 SHA-256 is `0fdc0e6fcdf98c2cefa980a32c54b8aaa348fdbf7e322161f94dd88cd828bbca`. Agent A and the Integration Owner own V21 and V22. V18 and V19 remain reserved.
+
+The 17.12 fixture uses Docker image `sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7`, temporary in-memory storage, a random loopback port and generated fixture credentials. The pre-Exercise `test-m2-staff-auth.ps1 -Combined -FixtureImageId <image>` run in `base-ielts-staff-test-66a10f6bd0ff4a53a19f6d8db5873502` passed 62 test executions with zero failures, errors or skips. The preliminary `-ExerciseMigrations` run in `base-ielts-staff-test-650349594cb348de80c156b7b52f9299` migrated fresh and V17.3 upgrade databases to V22, validated and reran as a no-op. It predates the final V22 review changes.
+
+Review removed the unapproved four-per-question and 200-per-edition rejection limits from the guarded SQL. Agent B's preliminary independent review found no Critical or High issue on the inspected sources. Two Medium findings require rerun evidence after correction: guarded nested input validation and parity between the compact 512 KiB HTTP and SQL graph bounds. The first bridge run passed both blocking race tests and failed on a PostgreSQL boolean display mismatch. The corrected fresh run passed four bridge tests. Combined regression must also run on V22.
+
+An initial M1 opt-in run reached the V12 fixture but failed two tests because their observer still selected the default Compose endpoint. A test-only fixture selector correction enabled `clean verify` (114 tests discovered, 82 passed and 32 unrelated opt-in skips), four verified committed recoveries and Edge standard acceptance. Forced and graceful acceptance needed the same isolated observer in the Playwright harness. Frontend lint and production build passed. No fixture evidence establishes PO-13 source provenance.
+
+### Composed V22 regression and performance observation
+
+The corrected V22 candidate SHA-256 `2dcc012ec23a682330c27a6621d3f2852dda40f720fe2c0557bba804aeb8471c` passed `pwsh -NoProfile -File scripts/test-m2-staff-auth.ps1 -ExerciseRegression -FixtureImageId sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7` on fresh and V17.3-upgrade PostgreSQL 17.12 databases in container `base-ielts-staff-test-057edf96dbb145efa253368c5e1cd8f9`. The command exited 0 with 56 test executions, zero failures, errors or skips. It includes ten Reading tests on V22 and an Exercise read with a held account fence. This evidence applies to the recorded candidate and fixture privileges.
+
+The first `-ExerciseWire` run in `base-ielts-staff-test-daf2ad46629542fc8050e003b53c657f` failed at the 512 KiB maximum PUT: p95 186.728 ms and p99 220.097 ms for 120 requests at concurrency two. Normal PUT p95/p99 was 44.570/74.103 ms. The run overlapped the combined regression and is retained as preliminary evidence. Normal GET and preview p95/p99 were 27.060/31.381 and 30.818/38.171 ms. Maximum GET and preview p95/p99 were 62.929/66.213 and 30.123/54.831 ms. The four cap-plus-one cases returned 400 without revision, graph or audit drift. An uncontended reproduction is pending. Neither M2.3 G03 nor acceptance is complete.
+
+The independent `-ExerciseWire` reproduction in `base-ielts-staff-test-98cd52db168647d0a610a5d126eacfe4` also failed maximum PUT at p95 172.439 ms and p99 201.590 ms. Normal PUT, GET and preview p95/p99 were 37.587/42.732, 45.699/98.696 and 32.656/59.967 ms respectively. The maximum GET and preview were 69.933/77.654 and 32.282/33.814 ms. Each used 120 samples and two concurrent authenticated workers. All four cap-plus-one requests returned 400 and retained the graph, revision and audit. Maximum PUT spent p95 131.577 ms in observed SQL round trips. The failure is under investigation; no workload limit has been reduced.
+
+An Edge rerun stopped before migration tests in `base-ielts-staff-test-924c3e6a88324262883e698b0b50d078` because the local Maven output contained a stale compiled Exercise projection after copying updated sources. Current source signatures match. A clean rebuild and isolated rerun are required. The prior Edge standard pass remains valid only for its earlier fixture; forced and graceful results from the interrupted run are not available.
+
+The clean rerun in `base-ielts-staff-test-5ef01b36faad4bcfaaa7f37546853638` verified both V12 fixture databases and passed M1 `clean verify`: 118 discovered, 84 passed, zero failures or errors, and 34 opt-in skips. Four committed recoveries and their audit attribution passed. Frontend lint and production build passed. Edge standard, forced cutover and graceful cutover each passed one test with no skips. The skipped M2 PostgreSQL suites were exercised separately in the composed regression above. The Exercise performance failure remains open.
+
+On 30 November the remediation verified the candidate manifest, added direct SQL Unicode and UTF-8 byte boundary tests, and reran V20 storage and the combined V22 suite. Both passed on PostgreSQL 17.12. An isolated ASCII validation candidate still missed the maximum PUT p95 limit. The next isolated prototype stopped at fixture startup after Docker Desktop's Linux engine pipe disappeared. No PostgreSQL 17.12 binary or source cache was available and the official archive connection failed. The [acceptance report](M2.3-ACCEPTANCE-REPORT.md) records both test runs and the blocked gates.
+
+Final intake added verified fixture-free tests for canonical byte equivalence, authored answer text and strict nested Admin decoding. Agent A confirmed there was no approved local PostgreSQL 17.12 fallback and preserved the unverified performance prototype in isolation. Frontend lint, TypeScript and the webpack production build exited 0. The final G03, M1 opt-in and Edge reruns still require an isolated PostgreSQL fixture. [Performance report](M2.3-PERFORMANCE-REPORT.md)
+
+Under PO-16, Docker Desktop started and restored disposable PostgreSQL 17.12 verification. The integrated fresh and V17.3-upgrade suites passed 70 test executions, including the new simultaneous same-Exercise CAS, competing repin, disjoint-root and audit privilege-loss cases. PO-17 defers the authoritative legacy Reading inventory outside M2.3 acceptance. The genuine 512 KiB integrated wire runs still failed G03 p95 in both migration histories. The tested Java-only variant missed G03 and regressed normal PUT, so the integrated production source remains at the reviewed hashes. [Acceptance report](M2.3-ACCEPTANCE-REPORT.md)

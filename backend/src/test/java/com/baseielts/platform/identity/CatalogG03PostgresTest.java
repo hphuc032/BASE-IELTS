@@ -410,22 +410,8 @@ class CatalogG03PostgresTest {
                 var routes = Map.of("course-unfiltered", top, "course-exact", filtered,
                     "course-point", "courses/" + course, "hot-level-list", hotLevelList, "hot-lesson-list", hotLessonList, "lesson-point", "lessons/" + lesson);
                 var samples = new ConcurrentLinkedQueue<Sample>();
-                var jobs = new ArrayList<Callable<Void>>();
-                for (var viewer : viewers.subList(0, readClients)) {
-                    for (int warmup = 0; warmup < 3; warmup++) {
-                        for (var route : routes.values()) {
-                            assertEquals(200, client.send(httpGet(base + route, viewer), HttpResponse.BodyHandlers.discarding()).statusCode());
-                        }
-                    }
-                    jobs.add(() -> {
-                        for (int i = 0; i < samplesPerClient; i++) {
-                            for (var route : routes.entrySet()) {
-                                sendWithWireProbe(client, httpGet(base + route.getValue(), viewer), route.getKey(), samples);
-                            }
-                        }
-                        return null;
-                    });
-                }
+                var jobs = envelopeReaders(client, base, routes, viewers.subList(0, readClients),
+                    samplesPerClient, samples);
                 int earlierEdits = round + 1;
                 jobs.add(() -> editEnvelopeLesson(client, base, editors.get(0), lesson, 1, earlierEdits, samples));
                 jobs.add(() -> editEnvelopeLesson(client, base, editors.get(1), secondLesson, 2, earlierEdits, samples));
@@ -435,6 +421,14 @@ class CatalogG03PostgresTest {
                 report(courses, samples, pressure);
                 if (courses == 20_000) {
                     samples.stream().filter(s -> !s.operation.equals("concurrent-lesson-edit")).forEach(normalReads::add);
+                    var po19 = new ConcurrentLinkedQueue<Sample>();
+                    var po19Jobs = envelopeReaders(client, base, routes, viewers.subList(0, 2), 60, po19);
+                    var po19Pressure = runConcurrently(po19Jobs, owner, reader, writer);
+                    assertEquals(routes.size() * 120, po19.size());
+                    assertTrue(po19.stream().allMatch(s -> s.status == 200 && s.checkoutAttempted && s.queries == 6));
+                    System.out.printf("Catalog PO-19 concurrency=2 samples-per-route=120 errors=0%n");
+                    report(courses, po19, po19Pressure);
+                    assertPo09(po19);
                 }
                 round++;
             }
@@ -445,6 +439,28 @@ class CatalogG03PostgresTest {
         }
         assertTrue(wireSamples.isEmpty());
         assertPo09(normalReads);
+    }
+
+    private ArrayList<Callable<Void>> envelopeReaders(HttpClient client, String base, Map<String, String> routes,
+            List<AuthSessions.Prepared> viewers, int samplesPerClient, ConcurrentLinkedQueue<Sample> samples)
+            throws Exception {
+        var jobs = new ArrayList<Callable<Void>>();
+        for (var viewer : viewers) {
+            for (int warmup = 0; warmup < 3; warmup++) {
+                for (var route : routes.values()) {
+                    assertEquals(200, client.send(httpGet(base + route, viewer), HttpResponse.BodyHandlers.discarding()).statusCode());
+                }
+            }
+            jobs.add(() -> {
+                for (int i = 0; i < samplesPerClient; i++) {
+                    for (var route : routes.entrySet()) {
+                        sendWithWireProbe(client, httpGet(base + route.getValue(), viewer), route.getKey(), samples);
+                    }
+                }
+                return null;
+            });
+        }
+        return jobs;
     }
 
     private void verifyWireWriterOverload(JdbcTemplate owner, String base, UUID grantor, AuthSessions.Prepared viewer,
@@ -621,7 +637,7 @@ class CatalogG03PostgresTest {
 
     private static JdbcTemplate fixtureOwner() {
         String url = System.getenv("BASE_TEST_STAFF_DB");
-        assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/staff_(fresh|upgrade)_[0-9a-f]{32}"));
+        assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/staff_(exercise_)?(fresh|upgrade)_[0-9a-f]{32}"));
         var owner = new JdbcTemplate(new DriverManagerDataSource(url, "postgres", System.getenv("BASE_TEST_STAFF_OWNER_PASSWORD")));
         assertEquals(170012, owner.queryForObject("select current_setting('server_version_num')::integer", Integer.class));
         return owner;

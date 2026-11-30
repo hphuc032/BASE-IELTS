@@ -254,6 +254,7 @@ public final class ReadingStaffApi {
                     case "RD006" -> error(412, "REVISION_MISMATCH");
                     case "RD008" -> error(401, "AUTH_REQUIRED");
                     case "RD009" -> error(409, "DUPLICATE_SLUG");
+                    case "RD010" -> error(409, "PARAGRAPH_REFERENCED");
                     default -> error(503, "SERVICE_UNAVAILABLE");
                 };
             }

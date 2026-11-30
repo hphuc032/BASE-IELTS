@@ -1,10 +1,12 @@
 package com.baseielts.platform.content.reading;
 
 import com.baseielts.platform.identity.StaffAuthentication;
+import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -17,6 +19,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @SpringBootTest(properties = {
     "base.reading.enabled=true",
@@ -73,6 +76,18 @@ class ReadingRouteBoundaryTest {
         mvc.perform(post(ROOT).contentType("application/json").content(" ".repeat(ReadingDraftInput.MAX_BODY_BYTES + 1)))
             .andExpect(status().isPayloadTooLarge());
         verifyNoInteractions(staff);
+    }
+
+    @Test
+    void mapsOnlyTheReferencedParagraphDatabaseErrorToConflict() throws Exception {
+        when(staff.execute(any(), nullable(StaffAuthentication.Database.class), any()))
+            .thenThrow(new DataIntegrityViolationException("referenced paragraph", new SQLException("conflict", "RD010")))
+            .thenThrow(new DataIntegrityViolationException("other integrity failure", new SQLException("constraint", "23503")));
+        mvc.perform(put(DRAFT).contentType("application/json").content("{}"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.error.code").value("PARAGRAPH_REFERENCED"));
+        mvc.perform(put(DRAFT).contentType("application/json").content("{}"))
+            .andExpect(status().isServiceUnavailable());
     }
 
     private void verifyReadingAuth() {
