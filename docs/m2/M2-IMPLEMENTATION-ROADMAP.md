@@ -35,3 +35,11 @@ PO-11 sets the initial Catalog operating envelope. PO-12 authorizes the feature 
 ## 2026-11-30 M2.3 final performance gates
 
 PO-19 Option A sets maximum 512 KiB Exercise PUT to 220/300 ms p95/p99. Normal Exercise PUT remains 100/200 ms. Passage list GET uses the 150/250 ms PO-18 limit. Catalog retains 100/200 ms and the separate PO-10 overload and recovery checks. Both Exercise fixture histories must meet all applicable limits with zero failures. G02 and later publication and public discovery gates remain outside this feature release. [Decision register](M2-DECISION-REGISTER.md)
+
+## M2.4 execution intake
+
+The publication feature uses `codex/m2.4-publication` based on the verified M2.3 release. Work proceeds with G01 vectors, disposable receipt and security fixtures, and an isolated disabled HTTP adapter. The migration allocation and publication performance budgets are release dependencies. [M2.4 acceptance record](M2.4-ACCEPTANCE.md)
+
+## 2026-12-01 · M2.4 final implementation
+
+PO-20 allocates V23 to Agent A after the reviewed database necessity finding. PO-21 fixes the publication size and serialization bounds. PO-22 fixes the performance budgets for four workloads. Agent B owns Java, T16 and application security evidence. Installed acceptance and conditional feature release follow integration. G02 remains gated and PO-13 remains deferred. [Approval record](M2-DECISION-REGISTER.md#1-december-2026--po-20-through-po-22)

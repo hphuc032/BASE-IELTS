@@ -69,7 +69,9 @@ class ReadingStaffPersistencePostgresTest {
     static void migrate() throws Exception {
         assertNotEquals(url(FRESH), url(UPGRADE));
         for (String fixture : List.of(FRESH, UPGRADE)) {
-            var migrated = flyway(fixture, url(fixture).contains("/staff_exercise_") ? "22" : "17.3");
+            boolean publicationInstalled = System.getenv("BASE_TEST_M24_PUBLICATION_INSTALLED") != null;
+            String target = publicationInstalled ? "23" : url(fixture).contains("/staff_exercise_") ? "22" : "17.3";
+            var migrated = flyway(fixture, target);
             migrated.validate();
             assertEquals(0, migrated.migrate().migrationsExecuted);
             var admin = owner(fixture);
@@ -194,7 +196,7 @@ class ReadingStaffPersistencePostgresTest {
         assertThrows(StaffAuthentication.Denied.class, () -> read(h, publisher,
                 "select reading_staff.get_edition(?,?,?,?,?)::text", passage, edition, true));
 
-        for (var access : StaffAuthentication.Access.values()) {
+        for (var access : List.of(StaffAuthentication.Access.READ, StaffAuthentication.Access.WRITE)) {
             var login = new JdbcTemplate(source(FRESH, access.principal(), staffPassword(access)));
             state("42501", () -> login.queryForObject("select count(*) from content_reading.paragraphs", Long.class));
             state("42501", () -> login.update("delete from content_catalog.content_audit_events where false"));

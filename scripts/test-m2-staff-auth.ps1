@@ -1,10 +1,33 @@
 param([switch]$IncludeCatalog, [switch]$Combined, [switch]$ExerciseMigrations, [switch]$ExerciseAuthorization,
     [switch]$ExerciseWire, [switch]$ExerciseRegression, [switch]$ExerciseStorage, [switch]$CatalogWireOnExercise,
+    [switch]$RegressionOnV23,
+    [switch]$PublicationStoragePrototype, [switch]$PublicationOperationsPrototype, [switch]$PublicationHttpPrototype,
+    [switch]$PublicationTimingPrototype, [switch]$PublicationInstalled, [switch]$PublicationInstalledTiming,
     [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$FixtureImageId,
     [string]$WslFixtureRoot, [int]$WslPort = 55481, [int]$WslJdbcPort = $WslPort)
+if ($RegressionOnV23 -and (!$ExerciseRegression -or $PublicationInstalled -or $PublicationInstalledTiming)) {
+    throw 'Use RegressionOnV23 with ExerciseRegression and its existing regression workloads.'
+}
 if ($Combined) { $IncludeCatalog = $true }
 if ($ExerciseWire -or $ExerciseRegression -or $CatalogWireOnExercise) { $ExerciseAuthorization = $true }
 if ($ExerciseAuthorization) { $ExerciseMigrations = $true }
+if ($PublicationInstalledTiming) { $PublicationInstalled = $true }
+if ($PublicationInstalled) {
+    if ($PublicationStoragePrototype -or $PublicationOperationsPrototype -or $PublicationHttpPrototype -or
+        $PublicationTimingPrototype -or $ExerciseStorage -or $IncludeCatalog -or $ExerciseAuthorization -or $WslFixtureRoot) {
+        throw 'Run the installed publication suite in its own disposable Docker fixture.'
+    }
+    $ExerciseMigrations = $true
+}
+if ($PublicationTimingPrototype) { $PublicationHttpPrototype = $true }
+if ($PublicationHttpPrototype) { $PublicationOperationsPrototype = $true }
+if ($PublicationOperationsPrototype) { $PublicationStoragePrototype = $true }
+if ($PublicationStoragePrototype) {
+    if ($ExerciseStorage -or $IncludeCatalog -or $ExerciseAuthorization -or $WslFixtureRoot) {
+        throw 'Run the publication storage prototype in its own disposable Docker fixture.'
+    }
+    $ExerciseMigrations = $true
+}
 if ($ExerciseStorage -and ($ExerciseMigrations -or $IncludeCatalog)) { throw 'Run the V20 storage contract in its own fixture.' }
 if ($ExerciseMigrations -and $IncludeCatalog) { throw 'Run Exercise migration verification separately from Catalog and Reading acceptance.' }
 if ($FixtureImageId -and $WslFixtureRoot) { throw 'Select one PostgreSQL fixture source.' }
@@ -42,7 +65,9 @@ foreach ($variable in @('POSTGRES_PASSWORD', 'BASE_TEST_STAFF_DB', 'BASE_TEST_ST
     'BASE_TEST_CATALOG_G03', 'BASE_TEST_CATALOG_G03_WIRE', 'BASE_TEST_CATALOG_ENVELOPE', 'BASE_TEST_CATALOG_ENVELOPE_READERS', 'BASE_TEST_READING_COMBINED',
     'BASE_TEST_READING_V15_FRESH_URL', 'BASE_TEST_READING_V15_UPGRADE_URL',
     'BASE_TEST_READING_STAFF_READER_PASSWORD', 'BASE_TEST_READING_STAFF_WRITER_PASSWORD',
-    'BASE_TEST_EXERCISE_DB', 'BASE_TEST_EXERCISE_MIGRATION_PASSWORD',
+    'BASE_TEST_EXERCISE_DB', 'BASE_TEST_EXERCISE_MIGRATION_PASSWORD', 'BASE_TEST_M24_PUBLISH_AUTH',
+    'BASE_TEST_M24_PUBLISHER_PASSWORD', 'BASE_TEST_M24_PUBLICATION_HTTP', 'BASE_TEST_M24_PUBLICATION_TIMING',
+    'BASE_TEST_M24_PUBLICATION_INSTALLED', 'BASE_TEST_M24_RETAINED_UPGRADE',
     'BASE_DB_BOOTSTRAP_USER', 'BASE_DB_BOOTSTRAP_PASSWORD', 'BASE_DB_MIGRATION_PASSWORD')) {
     $savedEnvironment[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
 }
@@ -83,6 +108,12 @@ GRANT EXECUTE ON FUNCTION account_fence_routines."lockAndCheckActor"(uuid,bigint
 TO content_staff_reader, content_author_writer;
 '@
     Invoke-StaffFixtureSql postgres $bootstrap
+    if ($PublicationStoragePrototype -or $PublicationInstalled) {
+        $publisherPassword = [Guid]::NewGuid().ToString('N')
+        Invoke-StaffFixtureSql postgres "CREATE ROLE content_publisher_writer LOGIN NOINHERIT PASSWORD '$publisherPassword'"
+        $env:BASE_TEST_M24_PUBLISH_AUTH = 'true'
+        $env:BASE_TEST_M24_PUBLISHER_PASSWORD = $publisherPassword
+    }
     $v16Path = Join-Path $migration 'V16__staff_catalog_routines.sql'
     if ((Get-FileHash -LiteralPath $v16Path).Hash -cne '2E488FC22ABA5DF1AF34FB73DE0118D46E155D0FD4BD90A85F0F4B0A12810C81') {
         throw 'V16 bytes do not match the applied Catalog migration.'
@@ -158,10 +189,71 @@ BASE_DB_MIGRATION_PASSWORD=$migrationPassword
             if ($LASTEXITCODE -ne 0) { throw "Exercise storage contract failed with exit code $LASTEXITCODE." }
             continue
         }
+        if ($PublicationInstalled -or $RegressionOnV23) {
+            $env:BASE_TEST_M24_PUBLICATION_INSTALLED = $mode
+            $env:BASE_TEST_M24_RETAINED_UPGRADE = if ($PublicationInstalled) { 'true' } else { 'false' }
+            & (Join-Path $tempBackend 'mvnw.cmd') -B -f (Join-Path $tempBackend 'pom.xml') '-Dtest=PublicationFixtureMigrationTest' test
+            if ($LASTEXITCODE -ne 0) { throw "Installed publication Flyway verification failed with exit code $LASTEXITCODE." }
+        }
+        if ($PublicationInstalled) {
+            $vectorInput = Join-Path $tempBackend 'src/test/resources/publication-intent-v1.tsv'
+            docker cp $vectorInput "${container}:/tmp/m24-publication-intent-v1.tsv"
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to stage G01 vectors in the disposable fixture.' }
+            Invoke-StaffFixtureSql $database $fixtureGrants
+            foreach ($file in @('catalog-staff.sql', 'reading-staff.sql', 'exercise-passage-bridge.sql',
+                'exercise-staff.sql', 'publication-staff.sql', 'publication-intent-vectors.sql',
+                'publication-operations-vectors.sql', 'publication-po21-vectors.sql')) {
+                $sql = Get-Content -Raw -LiteralPath (Join-Path $tempBackend "src/test/postgresql/$file")
+                if ($file -in @('publication-intent-vectors.sql', 'publication-operations-vectors.sql')) {
+                    $sql = $sql.Replace('publication_fixture', 'content_publication')
+                }
+                Invoke-StaffFixtureSql $database $sql
+            }
+            if (!$PublicationInstalledTiming) {
+                $historyPlan = Join-Path $tempBackend 'src/test/postgresql/publication-history-plan.sql'
+                Invoke-StaffFixtureSql $database (Get-Content -Raw -LiteralPath $historyPlan)
+            }
+            $env:BASE_TEST_M24_PUBLICATION_HTTP = 'true'
+            $env:BASE_TEST_M24_PUBLICATION_TIMING = if ($PublicationInstalledTiming) { 'true' } else { 'false' }
+            $testsInstalled = 'AuthSessionsTest,StaffAuthenticationTest,PublicationIntentV1Test,PublicationInputTest,PublicationResultTest,PublicationRouteBoundaryTest,PublicationStaffApiPostgresTest,PublicationDatabaseContentionPostgresTest'
+            & (Join-Path $tempBackend 'mvnw.cmd') -B -f (Join-Path $tempBackend 'pom.xml') "-Dtest=$testsInstalled" test
+            if ($LASTEXITCODE -ne 0) { throw "Installed publication verification failed with exit code $LASTEXITCODE." }
+            continue
+        }
         if ($ExerciseMigrations) {
             $env:BASE_TEST_EXERCISE_MIGRATION = $mode
-            & (Join-Path $tempBackend 'mvnw.cmd') -B -f (Join-Path $tempBackend 'pom.xml') '-Dtest=ExerciseFixtureMigrationTest' test
-            if ($LASTEXITCODE -ne 0) { throw "Exercise fixture Flyway failed with exit code $LASTEXITCODE." }
+            if (!$RegressionOnV23) {
+                & (Join-Path $tempBackend 'mvnw.cmd') -B -f (Join-Path $tempBackend 'pom.xml') '-Dtest=ExerciseFixtureMigrationTest' test
+                if ($LASTEXITCODE -ne 0) { throw "Exercise fixture Flyway failed with exit code $LASTEXITCODE." }
+            }
+            if ($PublicationStoragePrototype) {
+                foreach ($file in @('publication-storage-fixture.sql', 'publication-storage-vectors.sql')) {
+                    Invoke-StaffFixtureSql $database (Get-Content -Raw -LiteralPath (Join-Path $tempBackend "src/test/postgresql/$file"))
+                }
+                Invoke-StaffFixtureSql $database $fixtureGrants
+                Invoke-StaffFixtureSql $database @'
+GRANT USAGE ON SCHEMA account_fence_routines TO content_publisher_writer;
+GRANT EXECUTE ON FUNCTION account_fence_routines."lockAndCheckActor"(uuid,bigint) TO content_publisher_writer;
+'@
+                if ($PublicationOperationsPrototype) {
+                    $sqlFiles = @('catalog-staff.sql', 'reading-staff.sql', 'exercise-passage-bridge.sql',
+                        'exercise-staff.sql', 'publication-intent-fixture.sql', 'publication-operations-fixture.sql',
+                        'publication-operations-vectors.sql')
+                    foreach ($file in $sqlFiles) {
+                        $sqlPath = Join-Path $tempBackend "src/test/postgresql/$file"
+                        Invoke-StaffFixtureSql $database (Get-Content -Raw -LiteralPath $sqlPath)
+                    }
+                }
+                $publicationTests = 'AuthSessionsTest,StaffAuthenticationTest,PublicationIntentV1Test,PublicationInputTest,PublicationResultTest'
+                if ($PublicationHttpPrototype) {
+                    $env:BASE_TEST_M24_PUBLICATION_HTTP = 'true'
+                    $env:BASE_TEST_M24_PUBLICATION_TIMING = if ($PublicationTimingPrototype) { 'true' } else { 'false' }
+                    $publicationTests += ',PublicationRouteBoundaryTest,PublicationStaffApiPostgresTest'
+                }
+                & (Join-Path $tempBackend 'mvnw.cmd') -B -f (Join-Path $tempBackend 'pom.xml') "-Dtest=$publicationTests" test
+                if ($LASTEXITCODE -ne 0) { throw "Publisher isolation and canonical encoder checks failed with exit code $LASTEXITCODE." }
+                continue
+            }
             if ($ExerciseAuthorization) {
                 $grants = $fixtureGrants
                 foreach ($file in @('catalog-staff.sql', 'reading-staff.sql', 'exercise-passage-bridge.sql', 'exercise-staff.sql')) {
@@ -192,7 +284,7 @@ BASE_DB_MIGRATION_PASSWORD=$migrationPassword
                     if ($mode -eq 'fresh') { $env:BASE_TEST_READING_V15_FRESH_URL = $env:BASE_TEST_STAFF_DB }
                     else { $env:BASE_TEST_READING_V15_UPGRADE_URL = $env:BASE_TEST_STAFF_DB }
                     & (Join-Path $tempBackend 'mvnw.cmd') -B -f (Join-Path $tempBackend 'pom.xml') '-Dtest=CatalogStaffApiPostgresTest,CatalogRouteBoundaryProofTest,ReadingRouteBoundaryTest,PassageAuthoringContractTest' test
-                    if ($LASTEXITCODE -ne 0) { throw "Accepted Catalog and Reading regression on V22 failed with exit code $LASTEXITCODE." }
+                    if ($LASTEXITCODE -ne 0) { throw "Accepted Catalog and Reading regression failed with exit code $LASTEXITCODE." }
                 }
             }
             continue

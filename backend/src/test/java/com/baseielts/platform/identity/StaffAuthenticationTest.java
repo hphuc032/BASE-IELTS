@@ -45,6 +45,32 @@ class StaffAuthenticationTest {
     }
 
     @Test
+    void publicationReconciliationRequiresTheOriginalPostAuthAndCsrf() {
+        AtomicLong now = new AtomicLong();
+        var sessions = new AuthSessions(now::get);
+        var authentication = staff(sessions);
+        var closedSource = new DriverManagerDataSource("jdbc:unsupported:test");
+        var reader = new StaffAuthentication.Database(StaffAuthentication.Access.READ, closedSource);
+        var writer = new StaffAuthentication.Database(StaffAuthentication.Access.PUBLISH, closedSource);
+        AuthSessions.Prepared prepared = sessions.prepare(UUID.randomUUID(), 0);
+        sessions.publish(prepared);
+
+        assertThrows(IllegalArgumentException.class, () -> authentication.reconcilePublication(
+            request("GET", prepared, null), reader, (jdbc, actor) -> fail()));
+        assertThrows(IllegalArgumentException.class, () -> authentication.reconcilePublication(
+            request("POST", prepared, prepared.binding().csrf), writer, (jdbc, actor) -> fail()));
+        denied(StaffAuthentication.Rejection.CSRF_INVALID, () -> authentication.reconcilePublication(
+            request("POST", prepared, null), reader, (jdbc, actor) -> fail()));
+        denied(StaffAuthentication.Rejection.CSRF_INVALID, () -> authentication.reconcilePublication(
+            request("POST", prepared, OpaqueTokens.create(32)), reader, (jdbc, actor) -> fail()));
+
+        now.set(Duration.ofMinutes(60).toNanos());
+        denied(StaffAuthentication.Rejection.AUTH_REQUIRED, () -> authentication.reconcilePublication(
+            request("POST", prepared, prepared.binding().csrf), reader, (jdbc, actor) -> fail()));
+    }
+
+
+    @Test
     @EnabledIfEnvironmentVariable(named = "BASE_TEST_STAFF_AUTH", matches = "true")
     void usesSameFenceForMaterializationAndRejectsStaleRevisionAndWrongPool() {
         String url = System.getenv("BASE_TEST_STAFF_DB");

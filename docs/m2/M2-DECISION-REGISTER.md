@@ -96,3 +96,17 @@ The subsequent database remediation used the same PO-18 limits. The proposed V23
 **PO-19 · APPROVED · Option A.** The Product Owner's M2.3 Final Acceptance & Feature Release directive supersedes only the maximum 512 KiB Exercise PUT budget, from 150/250 ms to 220/300 ms p95/p99. Each PostgreSQL 17.12 history, fresh through V22 and V17.3-to-V22 upgrade, must meet both limits independently with 120 measured authenticated HTTP requests at concurrency two and zero failed requests. Normal Exercise PUT stays at 100/200 ms, Passage list GET at 150/250 ms, and Catalog reads at 100/200 ms. PO-10 overload, authorization, CAS, typed audit, Evidence integrity and rollback remain required. V23 has no allocation. [Performance report](M2.3-PERFORMANCE-REPORT.md)
 
 PO-13 is **DEFERRED** under PO-17. Its original approval and provenance requirements remain recorded above for the deferred work. [Deferred inventory work item](M2-OPEN-QUESTIONS.md#deferred-po-13-inventory)
+
+## M2.4 execution directive
+
+The Product Owner authorized implementation and a conditional feature release for M2.4 from the accepted M2.3 checkpoint. F03 receipt-only reconciliation and F04 protected reads govern the implementation. The directive requires explicit forward migration allocation and measured G03 approval for new publication limits. [M2.4 acceptance record](M2.4-ACCEPTANCE.md)
+
+### 1 December 2026 · PO-20 through PO-22
+
+| Decision | Approval | Scope and acceptance |
+| --- | --- | --- |
+| PO-20 | APPROVED, conditional | Allocate V23 only after a reviewed forward-only necessity demonstration. V1–V22 byte hashes and checksums stay fixed. V18/V19 stay reserved. Fresh V1–V23 and V22-to-V23 upgrade, Flyway validation, zero-change rerun, rollback, authorization and concurrency are mandatory. |
+| PO-21 | APPROVED | A bundle contains at most four Exercises. Each Exercise may use up to 512 KiB. Total canonical stored payload for the Passage plus all included Exercises may use up to 2 MiB. Stable-root locking serializes publication per root. Reject oversized or invalid graphs without partial writes. Preserve receipt and audit history, frozen editions, exact edition pins and Evidence integrity. |
+| PO-22 | APPROVED | p95/p99 budgets in ms are 150/250 for single Exercise publication, 250/400 for bundles, 100/200 for reconciliation, and 200/350 for archive or withdrawal. The final PostgreSQL 17.12 benchmark requires at least 120 successful HTTP requests per workload and history at concurrency two, zero normal failures, and separate contention and overload results. Earlier Catalog and Reading budgets remain effective. |
+
+The Integration Owner reviewed Agent A's inventory and approved `V23__content_publication.sql` under PO-20. V22 has authoring predicates and pointer integrity but lacks a global durable publication receipt, typed publication audit linkage, and guarded publish, archive, withdrawal, history and reconciliation entry points. The V11 credential-reset receipt belongs to identity and cannot provide those contracts. [Migration ownership](M2.1-MIGRATION-OWNERSHIP.md#m24-publication-allocation)

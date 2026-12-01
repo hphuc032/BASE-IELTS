@@ -412,7 +412,8 @@ class ExerciseG03WirePostgresTest {
             owner = new JdbcTemplate(new DriverManagerDataSource(url, "postgres",
                 System.getenv("BASE_TEST_STAFF_OWNER_PASSWORD")));
             assertEquals("170012", owner.queryForObject("select current_setting('server_version_num')", String.class));
-            assertEquals("22", owner.queryForObject("""
+            String schemaVersion = System.getenv("BASE_TEST_M24_PUBLICATION_INSTALLED") == null ? "22" : "23";
+            assertEquals(schemaVersion, owner.queryForObject("""
                 select version from identity.flyway_schema_history where success and version is not null
                 order by installed_rank desc limit 1
                 """, String.class));

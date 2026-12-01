@@ -378,3 +378,15 @@ PASS. The existing PostgreSQL opt-in M1 launcher ran `backend/mvnw.cmd -B -f bac
 PASS. On the same tested source, npm --prefix frontend run lint and production build both exited 0, including TypeScript. Three Edge invocations with database base_ielts_m1test_2026112711262302402 passed one test each (standard 4.4 s, HTTPS forced 23.7 s, HTTPS graceful 27.5 s), with zero failures or skips. The launcher exited 0 and stopped only its private relay and PostgreSQL process. Fixture data is retained. No Docker process, database or volume was restarted, reset or removed.
 
 PO-11 replaces the earlier provisional Catalog envelope. HTTP admission at the approved limits passes, and the Reading cardinality check passes in the initial fixture envelope. Remaining production deployment decisions are separate from PO-12 feature release. Historical failures, not-tested deferred features and previous measurement boundaries remain documented.
+
+## M2.4 execution checkpoint
+
+The GitHub M2.3 baseline and local HEAD matched `4d3353fb3bc386f185e4f1d1a892c5e5c093a63a`. Agent A owns scoped SQL in `m24-publication-db`. Agent B owns the app adapter in `m24-publication-api`. The Integration Owner retains the clean index on `codex/m2.4-publication` and the shared fixture, decisions, and release work. [Baseline manifest](M2.4-SOURCE-BASELINE.md)
+
+The canonical integration index remains empty. The integrated default-disabled Java and disposable SQL passed the fresh and V17.3-upgrade PostgreSQL 17.12 publication prototype. M1 PostgreSQL security, frontend lint, TypeScript, production build and all three Edge scenarios passed. Installed Flyway acceptance awaits migration allocation. G03 and final security remain open. [M2.4 acceptance matrix](M2.4-ACCEPTANCE.md)
+
+## 2026-12-01 · Final M2.4 directive intake
+
+The canonical checkout and all 23 accepted migration hashes and line-based checksums were reverified before implementation. GitHub returned the accepted M2.3 SHA and no M2.4 feature ref. The index was empty. Codex Security recognized the linked worktree in diff-scan preflight. The scan will target the frozen integrated candidate. Agent A owns V23 and the benchmark work. Agent B owns the Java adapter and T16 implementation. [Approvals and ownership](M2-DECISION-REGISTER.md#1-december-2026--po-20-through-po-22)
+
+All mandatory M2.4 feature gates passed on the frozen candidate. V23 fresh and populated V22 upgrade passed, as did installed T16, T18, PO-21, PO-22 and the full regression matrix. Independent manual review reported no unresolved High or Critical security finding. Feature release is authorized on the designated branch. G02, PO-13 and production scope are unchanged. [Final evidence](M2.4-ACCEPTANCE.md#final-m24-release-gates)

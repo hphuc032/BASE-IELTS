@@ -25,6 +25,26 @@ public final class StaffAuthentication {
     }
 
     public <T> T execute(HttpServletRequest request, Database database, Operation<T> operation) {
+        AuthSessions.Binding binding = binding(request);
+        boolean read = "GET".equals(request.getMethod());
+        if (read != (database.access() == Access.READ)) {
+            throw new IllegalArgumentException("Staff database does not match request access");
+        }
+        if (!read) checkCsrf(request, binding);
+        return authentication.authorizedStaff(binding, database, operation);
+    }
+
+    /** Start a fresh scoped primary read after the publication writer transaction has ended. */
+    public <T> T reconcilePublication(HttpServletRequest request, Database database, Operation<T> operation) {
+        if (!"POST".equals(request.getMethod()) || database.access() != Access.READ) {
+            throw new IllegalArgumentException("Publication reconciliation requires a POST and a staff reader");
+        }
+        AuthSessions.Binding binding = binding(request);
+        checkCsrf(request, binding);
+        return authentication.authorizedStaff(binding, database, operation);
+    }
+
+    private AuthSessions.Binding binding(HttpServletRequest request) {
         if (request.getDispatcherType() != DispatcherType.REQUEST) {
             throw denied(Rejection.AUTH_REQUIRED);
         }
@@ -32,14 +52,13 @@ public final class StaffAuthentication {
         if (binding == null) {
             throw denied(Rejection.AUTH_REQUIRED);
         }
-        boolean read = "GET".equals(request.getMethod());
-        if (read != (database.access() == Access.READ)) {
-            throw new IllegalArgumentException("Staff database does not match request access");
-        }
-        if (!read && !OpaqueTokens.matches(request.getHeader(PreauthStore.HEADER), binding.csrf)) {
+        return binding;
+    }
+
+    private static void checkCsrf(HttpServletRequest request, AuthSessions.Binding binding) {
+        if (!OpaqueTokens.matches(request.getHeader(PreauthStore.HEADER), binding.csrf)) {
             throw denied(Rejection.CSRF_INVALID);
         }
-        return authentication.authorizedStaff(binding, database, operation);
     }
 
     static Denied denied(Rejection error) {
@@ -62,7 +81,7 @@ public final class StaffAuthentication {
     }
 
     public enum Access {
-        READ("content_staff_reader"), WRITE("content_author_writer");
+        READ("content_staff_reader"), WRITE("content_author_writer"), PUBLISH("content_publisher_writer");
 
         private final String principal;
 
