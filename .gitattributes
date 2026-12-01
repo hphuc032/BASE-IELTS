@@ -7,3 +7,4 @@ backend/src/main/resources/db/migration/V20__reading_exercise_storage.sql -text
 backend/src/main/resources/db/migration/V21__exercise_audit_and_passage_evidence.sql -text
 backend/src/main/resources/db/migration/V22__exercise_staff_authoring.sql -text
 backend/src/main/resources/db/migration/V23__content_publication.sql -text
+backend/src/main/resources/db/migration/V24__public_projection_contract.sql -text

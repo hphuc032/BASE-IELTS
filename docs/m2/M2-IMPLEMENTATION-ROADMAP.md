@@ -43,3 +43,15 @@ The publication feature uses `codex/m2.4-publication` based on the verified M2.3
 ## 2026-12-01 · M2.4 final implementation
 
 PO-20 allocates V23 to Agent A after the reviewed database necessity finding. PO-21 fixes the publication size and serialization bounds. PO-22 fixes the performance budgets for four workloads. Agent B owns Java, T16 and application security evidence. Installed acceptance and conditional feature release follow integration. G02 remains gated and PO-13 remains deferred. [Approval record](M2-DECISION-REGISTER.md#1-december-2026--po-20-through-po-22)
+
+## 2026-12-01 M2.5 implementation
+
+PO-23 through PO-26 resolve sample-free DTO fields, original text, query semantics and public read limits. V24 belongs to Agent A. SQL/DTO implementation is isolated from M3 route activation. The exact PostgreSQL ACL and snapshot tests, public wire workloads and retained regressions govern feature acceptance. [Decisions](M2-DECISION-REGISTER.md#m25-approval--1-december-2026) · [Frozen handoff](M2.5-PROJECTION-HANDOFF.md)
+
+## Forensic remediation checkpoint
+
+M2.5 remains at its acceptance gate. The public workload failure, protected PO-19 check and V24 bootstrap decision are active release dependencies. PO-13 and TECH-06 remain deferred. [Gate matrix](M2.5-ACCEPTANCE.md)
+
+## Final M2.5 environment verification
+
+The final WSL PostgreSQL 17.12 integration completed the fresh and populated V23 upgrade database checks, PO-26 in both histories, and the protected backend regressions. The final browser and independent release evidence remains in the gate matrix. PO-13 and TECH-06 remain deferred. [M2.5 gates](M2.5-ACCEPTANCE.md)

@@ -110,3 +110,22 @@ The Product Owner authorized implementation and a conditional feature release fo
 | PO-22 | APPROVED | p95/p99 budgets in ms are 150/250 for single Exercise publication, 250/400 for bundles, 100/200 for reconciliation, and 200/350 for archive or withdrawal. The final PostgreSQL 17.12 benchmark requires at least 120 successful HTTP requests per workload and history at concurrency two, zero normal failures, and separate contention and overload results. Earlier Catalog and Reading budgets remain effective. |
 
 The Integration Owner reviewed Agent A's inventory and approved `V23__content_publication.sql` under PO-20. V22 has authoring predicates and pointer integrity but lacks a global durable publication receipt, typed publication audit linkage, and guarded publish, archive, withdrawal, history and reconciliation entry points. The V11 credential-reset receipt belongs to identity and cannot provide those contracts. [Migration ownership](M2.1-MIGRATION-OWNERSHIP.md#m24-publication-allocation)
+
+## M2.5 approval · 1 December 2026
+
+| Decision | Status | Approved scope |
+| --- | --- | --- |
+| PO-23 | APPROVED | Catalog exposes id, slug or code, title or name, description and displayOrder. Passage exposes stable id, slug, title, summary, approved topic and original detail text. Exercise metadata exposes id, slug, title, summary, modes and examDurationSeconds. Omit derived reading metrics and all samples, marking, correct answers, scores, feedback, Evidence, author/lifecycle data, receipts, audits and identity/session data. |
+| PO-24 | APPROVED | Original authored text only. Translations and locale fallback are excluded. |
+| PO-25 | APPROVED | Literal case-insensitive q, 1–100 Unicode scalars. Zero-based page 0–99, default size 20 and max 50. Catalog order displayOrder then UUID ascending. Canonical Reading order frozenAt descending then UUID ascending. Lesson placement order position then UUID ascending. Empty eligible collection 200, concealed parent or detail 404. Canonical Reading eligibility independent of Catalog status. |
+| PO-26 | APPROVED | Normal p95/p99 100/200 ms. Large Passage, four-member visibility and anonymous mix 150/250 ms. Eight reader connections, no queue, 768 KiB response, 500 ms statement and one-second transaction bounds. Saturation returns generic pre-checkout 503 with zero SQL/waiters and no session changes. Verify recovery and rejection p95 ≤50 ms. |
+
+M2.5 authorizes the projection foundation and isolated verification. V24 is exclusively allocated to Agent A. V25 is unallocated. Public discovery, production principal provisioning, public pages and sample delivery retain their separate gates. [Frozen cross-layer contract](M2.5-PROJECTION-HANDOFF.md)
+
+## Forensic remediation checkpoint
+
+The forensic directive retains PO-23 through PO-26 and their approved thresholds. The V24 fixture-bootstrap split remains pending Product Owner approval. [Gate matrix](M2.5-ACCEPTANCE.md)
+
+## 2026-12-01 Product Owner decision on the V24 isolated bootstrap
+
+The Product Owner selected **Approve the documented isolated bootstrap** in the final verification conversation on 2026-12-01. The approval is for dedicated disposable PostgreSQL fixtures. It covers the fixture bootstrap identity `postgres`, exact `content_public_projection_owner` NOLOGIN owner, dedicated `content_public_reader` login, the exact grants applied after Flyway, the unchanged NOCREATEROLE `base_ielts_migration` principal, and the documented revocation and recovery procedure. The decision was recorded by this confirmation rather than assigned a new PO number. G02 production provisioning and live route activation remain separately gated. [Exact fixture ACL](../../backend/src/test/postgresql/m25-public-grants.sql) · [Revocation and recovery](M2.5-SECURITY-REVIEW.md#forensic-remediation-checkpoint)

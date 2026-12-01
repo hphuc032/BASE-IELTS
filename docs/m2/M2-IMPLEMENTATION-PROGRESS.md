@@ -113,3 +113,21 @@ The integrated prototype passed publication, withdrawal, rollback, replay and G0
 The first corrected integrated V23 run exited 0 on PostgreSQL 17.12 fixture `base-ielts-staff-test-1796915afc0b49df9bbfcfd169b53018`. Fresh and V22-upgrade histories applied, validated, and reran with zero migrations. Installed G01 matched 12 vectors. SQL passed lifecycle, rollback, the 4/5 bundle limit, 524288/524289 Exercise bytes, 2097152/2097153 aggregate bytes and over-cardinality Passage. The combined HTTP suite passed 48 Java checks across the two histories, with zero skips. Logs `backend/m2.4-v23-installed-combined.log`. Retained-data upgrade, final contention and T18 test additions, PO-22, and regressions are tracked separately in the acceptance record.
 
 Final installed M2.4 feature acceptance passed on 1 December 2026. Both PostgreSQL histories met every PO-22 budget at 120 successes per measured workload. Installed T16, T18, PO-21, concurrency/rollback, cross-module, M1, frontend and Edge passed. [Acceptance report](M2.4-ACCEPTANCE-REPORT.md)
+
+## M2.5 isolated installation
+
+Reverified accepted M2.4 SHA 12f136aa51e04f35ee413ee3c470369c8ff624ea against GitHub and all 24 prior migration hashes and checksums. Agent A's candidate V24 raw SHA is a6bddea80ff31983bbd7942128fc08d99c7beb9fc459a16f8c77f63fb04ec314. Flyway checksum 2117271771 on PostgreSQL 17.12. Fresh and populated V23 upgrade validated and reran with zero changes. Upgrade preserved typed audit, Passage pointers and Evidence. Fixture-only grant and seed SQL executed on both histories. No release is claimed pending app, SQL privilege, benchmark and regression evidence. [Frozen handoff](M2.5-PROJECTION-HANDOFF.md)
+
+## Final release disposition
+
+PO-26 failed on fresh PostgreSQL and passed on populated V23 upgrade. Protected PO-19 failures reproduced on the exact accepted M2.4 fresh control. The V24 fixture-bootstrap approval is open. The feature remains unreleased. [Final measurements and gate evidence](M2.5-PERFORMANCE-REPORT.md#final-measured-release-gates)
+
+## Forensic remediation checkpoint
+
+M2.5 forensic reproduction completed on separate PostgreSQL 17.12 fixtures and confirmed a large Passage p95 miss on both histories. Fresh also missed the deep search and Lesson reading p95 budgets. Both overload and recovery checks passed. [Forensic measurements](M2.5-PERFORMANCE-REPORT.md#independent-container-forensic-reproduction)
+
+## Final M2.5 verification checkpoint
+
+The approved isolated V24 bootstrap applied after Flyway. Final database checks passed on both histories. The final HTTP runs completed 56 workload series and 6,720 measured expected-status requests. PO-19, Catalog, Reading, Exercise storage and Publication passed on the same PostgreSQL 17.12 runtime. [Evidence and gate status](M2.5-ACCEPTANCE-REPORT.md)
+
+Final M1 opt-in, frontend and all Edge cases passed on the pinned final source. The acceptance matrix records all feature gates as passed. [Final M2.5 gate matrix](M2.5-ACCEPTANCE.md)

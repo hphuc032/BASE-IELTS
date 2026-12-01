@@ -390,3 +390,19 @@ The canonical integration index remains empty. The integrated default-disabled J
 The canonical checkout and all 23 accepted migration hashes and line-based checksums were reverified before implementation. GitHub returned the accepted M2.3 SHA and no M2.4 feature ref. The index was empty. Codex Security recognized the linked worktree in diff-scan preflight. The scan will target the frozen integrated candidate. Agent A owns V23 and the benchmark work. Agent B owns the Java adapter and T16 implementation. [Approvals and ownership](M2-DECISION-REGISTER.md#1-december-2026--po-20-through-po-22)
 
 All mandatory M2.4 feature gates passed on the frozen candidate. V23 fresh and populated V22 upgrade passed, as did installed T16, T18, PO-21, PO-22 and the full regression matrix. Independent manual review reported no unresolved High or Critical security finding. Feature release is authorized on the designated branch. G02, PO-13 and production scope are unchanged. [Final evidence](M2.4-ACCEPTANCE.md#final-m24-release-gates)
+
+## M2.5 integration checkpoint
+
+The integration branch codex/m2.5-public-projection begins at the independently verified accepted M2.4 SHA. The original readiness report remains preserved in its M2.4 worktree and a verified copy is present in this branch. Agent A and Agent B each use separate M2.5 worktrees. No feature index, commit or remote ref was created at intake. V24 exclusively belongs to Agent A. Public activation, production and V25 remain outside this milestone. [Handoff](M2.5-PROJECTION-HANDOFF.md)
+
+## Final release disposition
+
+PO-26 failed on fresh PostgreSQL and passed on populated V23 upgrade. Protected PO-19 failures reproduced on the exact accepted M2.4 fresh control. The V24 fixture-bootstrap approval is open. The feature remains unreleased. [Final measurements and gate evidence](M2.5-PERFORMANCE-REPORT.md#final-measured-release-gates)
+
+## Forensic remediation checkpoint
+
+The forensic baseline verified the accepted GitHub SHA, the source ownership manifest, V1–V24 integrity, and the empty index. Independent fresh and upgrade PO-26 reproductions are recorded. [Forensic acceptance matrix](M2.5-ACCEPTANCE.md)
+
+## Final M2.5 source and runtime checkpoint
+
+Canonical target `codex/m2.5-public-projection` was verified at the accepted M2.4 HEAD with an empty index. The exact 21 executable paths are pinned by digest `ba8991d6dff0e133a8e7e4c72945df3ec47a1812f9c52893bbf85418c5b9833f`. The isolated WSL PostgreSQL 17.12 runtime passed the database and public/protected HTTP matrices. The Product Owner approved only the documented disposable V24 role bootstrap on 2026-12-01. [Final verification record](M2.5-ACCEPTANCE-REPORT.md)

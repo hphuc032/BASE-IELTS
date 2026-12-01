@@ -74,3 +74,19 @@ Before legacy imports resume, the Integration Owner must identify the authoritat
 - **M2.4 protected history and admission.** Set the G03 bounds after measuring high-retention exact counts, full-size bundles and contention. Verify overload recovery. The T08/T11 reader/revoke ordering and exact fence-grant failure tests passed on both disposable histories. Repeat them and complete the full privilege regression on the installed candidate. [Independent review](M2.4-SECURITY-REVIEW.md)
 
 - **M2.4 T16 response loss and reconciliation.** Installed HTTP T16 passed for early and late TCP disconnect, uncertainty, rollback, original UUID retry and concealment. Reload behavior is exercised by a test client. The staff browser dialog remains deferred to M2.6. [Installed checks](M2.4-ACCEPTANCE.md#po-20-through-po-22-installed-implementation)
+
+## M2.5 current gate reconciliation
+
+- **G01 · CLOSED** for the accepted V23 encoder and durable replay. The latest installed M2.4 evidence supersedes earlier notes.
+- **G02 · OPEN** for any real provisioning. The M2.5 candidate binds the public reader and no-login owner in disposable setup. Product Owner confirmation of that bootstrap/Flyway split is pending because the migration runner is NOCREATEROLE.
+- **G03 · approved envelope, acceptance pending.** PO-26 fixes budgets and capacity. Proof requires each independent public history, fail-fast saturation and separate recovery.
+- **TECH-06 · DEFERRED.** Sample membership and sample output are absent from M2.5.
+- **PO-13 · DEFERRED.** No imported content inventory or migration.
+
+## Forensic remediation checkpoint
+
+PO-26 requires successful measurements on both independent histories. The original connection-loss cause remains open because neither forensic baseline reproduced the disconnect. PO-19 and the Product Owner decision on V24 bootstrap remain release blockers. [Gate matrix](M2.5-ACCEPTANCE.md)
+
+## Final M2.5 authorization update
+
+The Product Owner approved the isolated V24 owner/bootstrap split on 2026-12-01. G02 remains open for real provisioning. Completion requires the final installed privilege and integration evidence. [Decision](M2-DECISION-REGISTER.md#2026-12-01-product-owner-decision-on-the-v24-isolated-bootstrap)
