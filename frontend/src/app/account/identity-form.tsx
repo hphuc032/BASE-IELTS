@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { clearReceiptReferences } from "../teacher/receipt-references";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type View = "register" | "pending" | "login" | "profile" | "expired";
@@ -65,7 +66,7 @@ export default function IdentityForm({ view }: { view: View }) {
       if (response.ok) {
         if (view === "login") {
           notifyAuthChange();
-          router.push("/account/profile");
+          router.push(new URLSearchParams(window.location.search).get("next") === "/teacher" ? "/teacher" : "/account/profile");
         } else if (view === "register") {
           router.push("/account/pending");
         } else if (view === "profile") {
@@ -96,6 +97,7 @@ export default function IdentityForm({ view }: { view: View }) {
     try {
       const response = await request("/auth/logout", "POST", "AUTH");
       if (response.ok || response.status === 401) {
+        clearReceiptReferences();
         notifyAuthChange();
         window.location.replace("/account/login");
       } else {

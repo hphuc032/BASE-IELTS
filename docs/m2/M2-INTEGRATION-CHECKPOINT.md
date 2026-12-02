@@ -406,3 +406,7 @@ The forensic baseline verified the accepted GitHub SHA, the source ownership man
 ## Final M2.5 source and runtime checkpoint
 
 Canonical target `codex/m2.5-public-projection` was verified at the accepted M2.4 HEAD with an empty index. The exact 21 executable paths are pinned by digest `ba8991d6dff0e133a8e7e4c72945df3ec47a1812f9c52893bbf85418c5b9833f`. The isolated WSL PostgreSQL 17.12 runtime passed the database and public/protected HTTP matrices. The Product Owner approved only the documented disposable V24 role bootstrap on 2026-12-01. [Final verification record](M2.5-ACCEPTANCE-REPORT.md)
+
+## M2.6 staff integration checkpoint
+
+Technical parent is the accepted local and GitHub M2.5 commit 6694d209ffe6e1a7c42cdeb13dd59820a5eb710e. Agent A and Agent B used isolated worktrees. A fresh PostgreSQL 17.12 staff fixture applied and validated 25 migrations through V24 and reran with zero migrations. The 25 migration files and architecture v1.6 match the accepted baseline. The real staff Edge run passed after correcting the preview envelope and eliminating duplicate history reads. The acceptance record links runtime and independent security evidence for the feature branch. [Acceptance](M2.6-ACCEPTANCE-REPORT.md) · [Security review](M2.6-SECURITY-REVIEW.md)

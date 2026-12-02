@@ -55,3 +55,7 @@ M2.5 remains at its acceptance gate. The public workload failure, protected PO-1
 ## Final M2.5 environment verification
 
 The final WSL PostgreSQL 17.12 integration completed the fresh and populated V23 upgrade database checks, PO-26 in both histories, and the protected backend regressions. The final browser and independent release evidence remains in the gate matrix. PO-13 and TECH-06 remain deferred. [M2.5 gates](M2.5-ACCEPTANCE.md)
+
+## M2.6 staff frontend
+
+The Product Owner authorized the staff workspace, Catalog hierarchy, Reading and Exercise draft editors, and exact publication receipt recovery against existing staff APIs. The demo uses a separate loopback fixture. Production provisioning remains gated by G02. Acceptance and feature release are governed by the M2.6 gate matrix. [Plan](M2.6-IMPLEMENTATION-PLAN.md) · [Acceptance](M2.6-ACCEPTANCE-REPORT.md)

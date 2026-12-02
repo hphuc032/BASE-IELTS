@@ -131,3 +131,7 @@ M2.5 forensic reproduction completed on separate PostgreSQL 17.12 fixtures and c
 The approved isolated V24 bootstrap applied after Flyway. Final database checks passed on both histories. The final HTTP runs completed 56 workload series and 6,720 measured expected-status requests. PO-19, Catalog, Reading, Exercise storage and Publication passed on the same PostgreSQL 17.12 runtime. [Evidence and gate status](M2.5-ACCEPTANCE-REPORT.md)
 
 Final M1 opt-in, frontend and all Edge cases passed on the pinned final source. The acceptance matrix records all feature gates as passed. [Final M2.5 gate matrix](M2.5-ACCEPTANCE.md)
+
+## M2.6 staff frontend integration
+
+M2.6 implementation is authorized against the accepted M2.5 feature release. Staff Edge passed against the isolated Spring Boot and PostgreSQL 17.12 fixture, including Catalog hierarchy, both draft editors, exact Evidence, scoped authentication and publication receipt recovery. All four protected backend suites passed. The acceptance and security records contain the measured workloads, browser evidence and limitations. [Acceptance](M2.6-ACCEPTANCE-REPORT.md) · [Security review](M2.6-SECURITY-REVIEW.md)
