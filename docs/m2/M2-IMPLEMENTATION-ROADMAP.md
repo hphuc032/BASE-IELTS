@@ -59,3 +59,9 @@ The final WSL PostgreSQL 17.12 integration completed the fresh and populated V23
 ## M2.6 staff frontend
 
 The Product Owner authorized the staff workspace, Catalog hierarchy, Reading and Exercise draft editors, and exact publication receipt recovery against existing staff APIs. The demo uses a separate loopback fixture. Production provisioning remains gated by G02. Acceptance and feature release are governed by the M2.6 gate matrix. [Plan](M2.6-IMPLEMENTATION-PLAN.md) · [Acceptance](M2.6-ACCEPTANCE-REPORT.md)
+
+## M2.8 integrated acceptance
+
+Use accepted M2.7 as the parent and verify the full Staff-to-Student lifecycle on one disposable database per PostgreSQL history. Rerun PO-09, PO-10, PO-19, PO-22 and PO-26 with their existing workloads and budgets. Require current M1, Frontend and Edge regressions, manual accessibility, independent security review and exact migration integrity before the dedicated feature branch can release. Production routes, provisioning and public discovery remain separately gated. [M2.8 readiness audit](M2.8-READINESS-AUDIT.md)
+
+The M2.8 feature gates passed on 2026-12-03, including fresh and populated V23 upgrade histories. Production dependency disposition and activation remain open. [M2.8 acceptance](M2.8-ACCEPTANCE-REPORT.md)

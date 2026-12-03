@@ -135,3 +135,7 @@ Final M1 opt-in, frontend and all Edge cases passed on the pinned final source. 
 ## M2.6 staff frontend integration
 
 M2.6 implementation is authorized against the accepted M2.5 feature release. Staff Edge passed against the isolated Spring Boot and PostgreSQL 17.12 fixture, including Catalog hierarchy, both draft editors, exact Evidence, scoped authentication and publication receipt recovery. All four protected backend suites passed. The acceptance and security records contain the measured workloads, browser evidence and limitations. [Acceptance](M2.6-ACCEPTANCE-REPORT.md) · [Security review](M2.6-SECURITY-REVIEW.md)
+
+## M2.8 integrated verification
+
+Accepted M2.7 is the parent. M2.8 adds a test-only shared database fixture, guarded launchers, HTTPS ingress, a Staff-to-Student Edge journey and an independent read-only SQL observer. The final shared lifecycle passed on both PostgreSQL histories, and the retained regression, performance, security and manual accessibility gates passed. Production source and migrations match the accepted parent. [M2.8 acceptance](M2.8-ACCEPTANCE-REPORT.md) · [Integration checkpoint](M2-INTEGRATION-CHECKPOINT.md)

@@ -410,3 +410,9 @@ Canonical target `codex/m2.5-public-projection` was verified at the accepted M2.
 ## M2.6 staff integration checkpoint
 
 Technical parent is the accepted local and GitHub M2.5 commit 6694d209ffe6e1a7c42cdeb13dd59820a5eb710e. Agent A and Agent B used isolated worktrees. A fresh PostgreSQL 17.12 staff fixture applied and validated 25 migrations through V24 and reran with zero migrations. The 25 migration files and architecture v1.6 match the accepted baseline. The real staff Edge run passed after correcting the preview envelope and eliminating duplicate history reads. The acceptance record links runtime and independent security evidence for the feature branch. [Acceptance](M2.6-ACCEPTANCE-REPORT.md) · [Security review](M2.6-SECURITY-REVIEW.md)
+
+## M2.8 integrated acceptance checkpoint
+
+The Product Owner selected integrated acceptance against GitHub-verified M2.7 `81a50eaa3dfa884233e5a87dc35894250c57709a`. Technical work is isolated on `codex/m2.8-integrated-acceptance`. Both runtime adapters attest the same disposable PostgreSQL 17.12 database while retaining separate M1, staff reader, author, publisher and public reader roles. The run captures browser evidence and compares it with a read-only PostgreSQL observer. Architecture v1.6 and all 25 migration source hashes and Flyway checksums remain fixed. [Readiness audit](M2.8-READINESS-AUDIT.md)
+
+On 2026-12-03, all mandatory M2.8 fixture acceptance gates passed on the final manifest. Both shared histories passed real Edge and the ten same-state SQL assertions. The protected workloads, M1 and frontend suites, independent security review, native zoom and Narrator evidence are recorded in the feature acceptance matrix. Production remains separately gated. [M2.8 acceptance](M2.8-ACCEPTANCE-REPORT.md)
