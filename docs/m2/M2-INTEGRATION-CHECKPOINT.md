@@ -416,3 +416,11 @@ Technical parent is the accepted local and GitHub M2.5 commit 6694d209ffe6e1a7c4
 The Product Owner selected integrated acceptance against GitHub-verified M2.7 `81a50eaa3dfa884233e5a87dc35894250c57709a`. Technical work is isolated on `codex/m2.8-integrated-acceptance`. Both runtime adapters attest the same disposable PostgreSQL 17.12 database while retaining separate M1, staff reader, author, publisher and public reader roles. The run captures browser evidence and compares it with a read-only PostgreSQL observer. Architecture v1.6 and all 25 migration source hashes and Flyway checksums remain fixed. [Readiness audit](M2.8-READINESS-AUDIT.md)
 
 On 2026-12-03, all mandatory M2.8 fixture acceptance gates passed on the final manifest. Both shared histories passed real Edge and the ten same-state SQL assertions. The protected workloads, M1 and frontend suites, independent security review, native zoom and Narrator evidence are recorded in the feature acceptance matrix. Production remains separately gated. [M2.8 acceptance](M2.8-ACCEPTANCE-REPORT.md)
+
+## M2.9 production readiness checkpoint
+
+The isolated `codex/m2.9-production-readiness` branch starts at GitHub-verified M2.8 `4cefc3f99857499daa7c8a33fb8f3facf8d04614`. The release decision is governed by fresh verification, the two independent handoffs and the M2.9 matrix. The accepted architecture and exact Flyway chain remain fixed. [Immutable intake](M2.9-INTAKE-MANIFEST.md) · [M2.9 matrix](M2.9-ACCEPTANCE-REPORT.md)
+
+On 2026-12-04, the isolated restores, both shared lifecycle histories, M1, frontend builds and the targeted performance repeats completed on Boot 3.5.16. The matrix retains the initially failing fixture measurements. That candidate remained unstaged, uncommitted and unpushed while Spring support and dependency disposition were open. Hosted staging and production G02 remained separate. [Earlier candidate record](M2.9-ACCEPTANCE-REPORT.md)
+
+The final dependency directive qualified Boot 4.1.3 on the same branch. Its resolved library scans, 14-entry serialized matrix, two restores and legacy Flyway-to-current handoff passed. The earlier Boot 3.5.16 hold is closed for the feature scope. G02 remains separate. [Current gate matrix](M2.9-ACCEPTANCE-REPORT.md#current-feature-release-decision)

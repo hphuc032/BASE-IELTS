@@ -90,3 +90,9 @@ PO-26 requires successful measurements on both independent histories. The origin
 ## Final M2.5 authorization update
 
 The Product Owner approved the isolated V24 owner/bootstrap split on 2026-12-01. G02 remains open for real provisioning. Completion requires the final installed privilege and integration evidence. [Decision](M2-DECISION-REGISTER.md#2026-12-01-product-owner-decision-on-the-v24-isolated-bootstrap)
+
+## M2.9 operational decisions
+
+- **Closed for M2.9 feature scope.** Boot 4.1.3 was selected and qualified without Enterprise entitlement. Track the vendor's later removal of Jackson 2 compatibility before the next upgrade that requires Jackson 3. [Dependency report](M2.9-DEPENDENCY-REPORT.md#selected-qualification-candidate)
+- Identify the staging owner, approved private topology and secret custodian. Approve backup retention, RPO and RTO using the isolated recovery results. Select monitoring consumers and on-call responsibilities. [Infrastructure](M2.9-INFRASTRUCTURE-READINESS.md) · [Database operations](M2.9-DATABASE-OPERATIONS.md) · [Observability](M2.9-OBSERVABILITY-PLAN.md)
+- G02 remains open for production. PO-13 and TECH-06 remain deferred under their existing authority.

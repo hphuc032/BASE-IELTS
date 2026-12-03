@@ -38,7 +38,7 @@ import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+import org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext;
 import org.springframework.http.HttpOutputMessage;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -239,7 +239,7 @@ class CatalogG03PostgresTest {
                      }
                  })
                  .run("--server.address=127.0.0.1", "--server.port=0", "--base.catalog.enabled=true", "--base.identity.enabled=false",
-                     "--spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration",
+                     "--spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
                      "--spring.datasource.url=" + url, "--spring.datasource.username=fixture", "--spring.datasource.password=fixture")) {
             int port = ((ServletWebServerApplicationContext) app).getWebServer().getPort();
             String base = "http://127.0.0.1:" + port + ROOT;

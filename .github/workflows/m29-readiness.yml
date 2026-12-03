@@ -1,0 +1,89 @@
+name: M2.9 readiness validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - codex/m2.9-production-readiness
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BASE_BACKEND_ORIGIN: http://127.0.0.1:8080
+      BASE_STAFF_UI_FIXTURE: "false"
+      BASE_STUDENT_UI_FIXTURE: "false"
+    steps:
+      - name: Check out the reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21.0.13.1+2"
+          verify-signature: true
+      - name: Install Node and bundled npm
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+      - name: Verify source and toolchain
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --check
+          java -version
+          bash backend/mvnw -B -v
+          test "$(node --version)" = v24.23.0
+          test "$(npm --version)" = 11.21.3
+      - name: Verify backend
+        run: bash backend/mvnw -B -f backend/pom.xml clean verify
+      - name: Verify locked frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          ./node_modules/.bin/tsc --noEmit
+          node --test --test-reporter spec staff-unit/*.test.mjs student-unit/*.test.mjs
+          npm audit --audit-level=high
+          npm run build -- --webpack
+      - name: Bundle and verify validation artifacts
+        run: |
+          mkdir -p readiness-artifacts
+          cp backend/target/identity-foundation-0.1.0-SNAPSHOT.jar readiness-artifacts/backend.jar
+          tar -C frontend --exclude=.next/cache -czf readiness-artifacts/frontend.tar.gz \
+            .next public package.json package-lock.json next.config.ts
+          printf '%s\n' "$GITHUB_SHA" > readiness-artifacts/SOURCE_COMMIT
+          cd readiness-artifacts
+          sha256sum backend.jar frontend.tar.gz SOURCE_COMMIT > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+      - name: Store candidate evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m29-readiness-${{ github.sha }}
+          path: readiness-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-artifact:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve this run's candidate
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: m29-readiness-${{ github.sha }}
+          path: readiness-artifacts
+      - name: Verify downloaded payload and source identity
+        working-directory: readiness-artifacts
+        run: |
+          test "$(cat SOURCE_COMMIT)" = "$GITHUB_SHA"
+          sha256sum --strict --check SHA256SUMS

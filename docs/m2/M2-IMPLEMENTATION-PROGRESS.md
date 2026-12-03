@@ -139,3 +139,11 @@ M2.6 implementation is authorized against the accepted M2.5 feature release. Sta
 ## M2.8 integrated verification
 
 Accepted M2.7 is the parent. M2.8 adds a test-only shared database fixture, guarded launchers, HTTPS ingress, a Staff-to-Student Edge journey and an independent read-only SQL observer. The final shared lifecycle passed on both PostgreSQL histories, and the retained regression, performance, security and manual accessibility gates passed. Production source and migrations match the accepted parent. [M2.8 acceptance](M2.8-ACCEPTANCE-REPORT.md) · [Integration checkpoint](M2-INTEGRATION-CHECKPOINT.md)
+
+## M2.9 production readiness
+
+The Product Owner authorized M2.9 against accepted M2.8 `4cefc3f99857499daa7c8a33fb8f3facf8d04614`. The candidate includes compatible dependency updates, isolated restore and CI validation, and operational procedures. The acceptance report records actual gate outcomes. G02 still controls production activation. [M2.9 audit](M2.9-READINESS-AUDIT.md) · [Gate matrix](M2.9-ACCEPTANCE-REPORT.md)
+
+The M2.9 restore rehearsal and current integration and targeted repeats completed on 2026-12-04. Release is blocked by the supported Spring dependency choice. Compatible patches and the evidence remain in the dedicated worktree. [Dependency disposition](M2.9-DEPENDENCY-REPORT.md#residual-spring-and-runtime-support-decision)
+
+The earlier dependency hold is resolved by Boot 4.1.3. The exact candidate passed the full required regression and budgets, Maven/npm audits, isolated PostgreSQL restoration and a verified Flyway 11.7.2-to-12.4.0 history transition. [Current gate matrix](M2.9-ACCEPTANCE-REPORT.md#current-feature-release-decision)

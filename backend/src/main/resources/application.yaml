@@ -1,6 +1,9 @@
 spring:
   application:
     name: base-ielts
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   datasource:
     url: ${BASE_DB_JDBC_URL:}
     username: ${BASE_DB_RUNTIME_USER:}
@@ -37,3 +40,5 @@ management:
   endpoint:
     health:
       show-details: never
+      probes:
+        enabled: false

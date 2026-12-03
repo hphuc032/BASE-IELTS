@@ -65,3 +65,9 @@ The Product Owner authorized the staff workspace, Catalog hierarchy, Reading and
 Use accepted M2.7 as the parent and verify the full Staff-to-Student lifecycle on one disposable database per PostgreSQL history. Rerun PO-09, PO-10, PO-19, PO-22 and PO-26 with their existing workloads and budgets. Require current M1, Frontend and Edge regressions, manual accessibility, independent security review and exact migration integrity before the dedicated feature branch can release. Production routes, provisioning and public discovery remain separately gated. [M2.8 readiness audit](M2.8-READINESS-AUDIT.md)
 
 The M2.8 feature gates passed on 2026-12-03, including fresh and populated V23 upgrade histories. Production dependency disposition and activation remain open. [M2.8 acceptance](M2.8-ACCEPTANCE-REPORT.md)
+
+## M2.9 production readiness
+
+The Product Owner authorized dependency remediation, security and environment verification, isolated PostgreSQL 17.12 recovery, observability and infrastructure planning, CI/staging preparation and operational runbooks. The release depends on the current thirteen-gate matrix. Target provisioning and activation require the separate G02 authorization. [M2.9 audit](M2.9-READINESS-AUDIT.md) · [Gate matrix](M2.9-ACCEPTANCE-REPORT.md)
+
+M2.9 selected and qualified Spring Boot 4.1.3. The feature package includes the compatible platform changes, offline CI preparation and tested operational evidence. Hosted staging, production credentials, target operating policies and G02 remain separate. [Final qualification](M2.9-ACCEPTANCE-REPORT.md#boot-413-qualification)
