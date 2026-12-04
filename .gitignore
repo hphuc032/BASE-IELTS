@@ -20,3 +20,6 @@
 
 # Generated Next.js type entrypoint
 **/next-env.d.ts
+
+# Local G02 tunnel process state and ephemeral origin
+/tools/demo/runtime/

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { demoEnabled, localOrigin } from "../../../server/demo/origin.mjs";
+import { signedDemoRequest } from "../../../server/demo/request.mjs";
 import { CollectionPanel } from "../collection";
 import { fixtureOrigin, parseQuery, parseRoute, querySuffix, rootFor, uiPath, type PageQuery, type RawQuery, type Route } from "../contract";
 import { readProjection } from "../public-api";
@@ -17,7 +19,10 @@ export default async function StudentPage({ params, searchParams }: {
   searchParams: Promise<RawQuery>;
 }) {
   await connection();
-  const origin = fixtureOrigin(process.env.BASE_STUDENT_UI_FIXTURE, process.env.BASE_STUDENT_FIXTURE_ORIGIN);
+  const demo = demoEnabled();
+  const origin = demo
+    ? fixtureOrigin(process.env.BASE_STUDENT_UI_FIXTURE, localOrigin(process.env.BASE_G02_FRONTEND_ORIGIN) ?? undefined)
+    : fixtureOrigin(process.env.BASE_STUDENT_UI_FIXTURE, process.env.BASE_STUDENT_FIXTURE_ORIGIN);
   if (!origin) notFound();
   const route = parseRoute((await params).path ?? []);
   if (!route) notFound();
@@ -25,14 +30,21 @@ export default async function StudentPage({ params, searchParams }: {
   const query = parseQuery(route, await searchParams);
   return <StudentShell route={route}>
     {query
-      ? <Suspense fallback={<Loading text="Loading student content…" />}><Content key={uiPath(route) + querySuffix(query)} route={route} query={query} origin={origin} /></Suspense>
+      ? <Suspense fallback={<Loading text="Loading student content…" />}><Content key={uiPath(route) + querySuffix(query)} route={route} query={query} origin={origin} demo={demo} /></Suspense>
       : <><Heading title={route.kind === "passage" ? "Reading passage" : route.kind === "exercise" ? "Exercise" : collectTitle(route.kind)} />
         <Problem state="invalid" /><a href={uiPath(route)}>Clear filters</a></>}
   </StudentShell>;
 }
 
-async function Content({ route, query, origin }: { route: ContentRoute; query: PageQuery; origin: string }) {
-  const result = await readProjection(route, query, { origin });
+async function Content({ route, query, origin, demo }: { route: ContentRoute; query: PageQuery; origin: string; demo: boolean }) {
+  const fetcher: typeof fetch | undefined = demo
+    ? (input, init) => {
+      const request = new Request(input, init);
+      request.headers.set("host", new URL(origin).host);
+      return signedDemoRequest(request);
+    }
+    : undefined;
+  const result = await readProjection(route, query, { origin, fetcher });
   if (route.kind !== "passage" && route.kind !== "exercise") {
     return <CollectionPanel route={route} initialQuery={query} initial={result} />;
   }

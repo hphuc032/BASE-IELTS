@@ -16,12 +16,14 @@ if (
 const config: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
-    return [
-      {
+    if (process.env.BASE_G02_LOCAL_TUNNEL === "true") return [];
+    // Preserve the accepted backend rewrite before the Demo-only file route.
+    return {
+      beforeFiles: [{
         source: "/api/v1/:path*",
         destination: backend.origin + "/api/v1/:path*",
-      },
-    ];
+      }],
+    };
   },
 };
 

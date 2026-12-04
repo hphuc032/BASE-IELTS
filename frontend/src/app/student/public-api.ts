@@ -149,9 +149,9 @@ async function boundedJson(response: Response) {
   }
 }
 
-export async function readProjection(route: DataRoute, query: PageQuery, options: { origin?: string; signal?: AbortSignal } = {}): Promise<ReadResult> {
+export async function readProjection(route: DataRoute, query: PageQuery, options: { origin?: string; signal?: AbortSignal; fetcher?: typeof fetch } = {}): Promise<ReadResult> {
   try {
-    const response = await fetch((options.origin ?? "") + apiPath(route, query), {
+    const response = await (options.fetcher ?? fetch)((options.origin ?? "") + apiPath(route, query), {
       method: "GET", credentials: "omit", cache: "no-store", redirect: "error",
       headers: { Accept: "application/json" }, signal: options.signal,
     });

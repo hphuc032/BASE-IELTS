@@ -1,0 +1,22 @@
+@media (max-width: 340px) {
+  .g02-demo-staff .staff-top {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    row-gap: .5rem;
+    padding-block: .5rem;
+  }
+
+  .g02-demo-staff .staff-top-actions {
+    margin-inline-start: auto;
+    max-width: 100%;
+  }
+
+  .g02-demo-staff .staff-account summary {
+    overflow-wrap: anywhere;
+  }
+
+  .g02-demo-staff .staff-query {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
