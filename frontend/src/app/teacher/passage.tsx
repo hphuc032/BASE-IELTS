@@ -67,7 +67,7 @@ export default function PassageEditor({ initial, initialTag, base, endpoint, act
           return <fieldset className="staff-nested" key={paragraph.paragraphId ?? "new-" + index}>
             <legend>{label}</legend>
             <label>{label} heading<input value={paragraph.heading ?? ""} onChange={event => replace(index, { ...paragraph, heading: optional(event.target.value) })} /></label>
-            <label>{label} text<textarea required value={paragraph.content} onChange={event => replace(index, { ...paragraph, content: event.target.value })} /></label>
+            <label>{label} text<textarea className="staff-original-text" required value={paragraph.content} onChange={event => replace(index, { ...paragraph, content: event.target.value })} /></label>
             <div className="staff-actions">
               <button type="button" disabled={index === 0} aria-label={"Move " + label.toLowerCase() + " up"} onClick={() => shift(index, -1)}>Move up</button>
               <button type="button" disabled={index === draft.paragraphs.length - 1} aria-label={"Move " + label.toLowerCase() + " down"} onClick={() => shift(index, 1)}>Move down</button>
@@ -86,7 +86,7 @@ export default function PassageEditor({ initial, initialTag, base, endpoint, act
           edit({ paragraphs: [...draft.paragraphs, { heading: null, content: "", translations: [] }] })}>Add paragraph</button></div>
       </fieldset>
       <Failure error={work.error} reload={() => dirty ? setConfirmReload(true) : reload()} />
-      {saved && <p role="status">Draft saved.</p>}
+      {saved && <p role="status" className="staff-success">Draft saved.</p>}
       <div className="staff-actions"><button className="staff-primary" disabled={work.busy || !dirty}>Save draft</button>
         <button type="button" onClick={() => setPreview(value => !value)}>{preview ? "Close preview" : "Open preview"}</button>
         {dirty && <span className="staff-muted">Unsaved changes</span>}</div>

@@ -152,7 +152,7 @@ export function Publication({ actor, base, kind, root, edition, endpoint, tag, d
   }
 
   return <>
-    <Card><h2>Publication</h2>
+    <Card className="staff-publication"><h2>Publication</h2>
       {endpoint && !closedDraft && state !== "ARCHIVED" && <>
         {kind === "reading" && edition && !intent && state !== "UNKNOWN" && <div className="staff-form">
           <div className="staff-actions"><button type="button" onClick={() => setAdding(value => !value)}>{adding ? "Close bundle picker" : "Bundle Exercise drafts"}</button>
@@ -174,7 +174,7 @@ export function Publication({ actor, base, kind, root, edition, endpoint, tag, d
       {state === "FAILED" && <p role="status">Publication failed. Review the response before retrying.</p>}
       {state === "UNKNOWN" && <p role="status">Publication outcome unknown. Check the receipt before starting another operation.{!intent && " Only receipt lookup is available because the original request is no longer in this page."}</p>}
       <Failure error={work.error} />
-      <form className="staff-form" onSubmit={event => { event.preventDefault(); lookup(); }}>
+      <form className="staff-form staff-receipt" onSubmit={event => { event.preventDefault(); lookup(); }}>
         <label>Publication operation ID<input value={operation} readOnly={Boolean(pendingId)} onChange={event => setOperation(event.target.value)} /></label>
         <div className="staff-actions"><button disabled={!isId(operation) || work.busy}>Check receipt</button>
           {intent && state === "UNKNOWN" && <button type="button" disabled={work.busy} onClick={() => void work.run(() => submit(intent, true))}>Retry same publication</button>}

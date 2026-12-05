@@ -153,7 +153,7 @@ export default function ExerciseEditor({ initial, initialTag, base, endpoint, ac
         <label>Summary<textarea value={draft.summary ?? ""} onChange={event => edit({ summary: optional(event.target.value) })} /></label>
         <label>Visibility<select value={draft.visibility} onChange={event => edit({ visibility: event.target.value })}><option value="PRIVATE">Private</option><option value="PUBLIC">Public</option></select></label>
         <Modes value={draft} change={(availableModes, examDurationSeconds) => edit({ availableModes, examDurationSeconds })} />
-        <fieldset className="staff-nested"><legend>Exact Passage reference</legend>
+        <fieldset className="staff-nested staff-reference"><legend>Exact Passage reference</legend>
           {passage.loading ? <Loading /> : passage.value ? <div><p>{passage.value.data.title} · {paragraphs.length} paragraphs <Badge value={passage.value.data.state} /></p><p className="staff-version">Passage revision {passage.tag?.slice(1, -1) ?? passage.value.data.revision}</p>
             {passage.value.data.state === "DRAFT" && <p>Bundle only while this Passage edition is a draft. <button type="button" onClick={passage.reload}>Refresh reference</button></p>}</div> :
             <Failure error={passage.error} reload={passage.reload} />}
@@ -175,7 +175,7 @@ export default function ExerciseEditor({ initial, initialTag, base, endpoint, ac
         <div><button type="button" disabled={draft.groups.length >= 20} onClick={() => edit({ groups: [...draft.groups, { instructions: null, questions: [] }] })}>Add group</button></div>
       </fieldset>
       <Failure error={work.error} reload={() => dirty ? setReloadConfirm(true) : reload()} />
-      {saved && <p role="status">Draft saved.</p>}
+      {saved && <p role="status" className="staff-success">Draft saved.</p>}
       <div className="staff-actions"><button className="staff-primary" disabled={!dirty || work.busy || !passage.value}>Save draft</button>
         <button type="button" onClick={() => setPreview(value => !value)}>{preview ? "Close preview" : "Open preview"}</button>
         {dirty && <span className="staff-muted">Unsaved changes</span>}</div>

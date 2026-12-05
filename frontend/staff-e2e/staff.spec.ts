@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { checkWorkspaceWidths } from "../fixtures/m210-responsive";
 
 function fixture(name: string) {
   const value = process.env["BASE_M26_" + name];
@@ -92,6 +93,7 @@ async function editAndPublishPassage(page: Page) {
   const previewCard = page.getByRole("heading", { name: "Passage preview", exact: true }).locator("..");
   await expect(previewCard.getByText("The volunteers also share practical lessons about soil.", { exact: true })).toBeVisible();
   await capture(page, "04-passage-editor");
+  await checkWorkspaceWidths(page, "staff-passage", page.getByRole("button", { name: "Save draft", exact: true }), fixture("ARTIFACTS"));
   await checkWidth(page, 390, 844, "passage-390");
   await page.setViewportSize({ width: 1280, height: 900 });
 
@@ -104,7 +106,13 @@ async function editAndPublishPassage(page: Page) {
   expect((await placed).status()).toBe(200);
   await expect(page.getByText("Placement saved at position 1.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Publish draft", exact: true }).click();
+  const publish = page.getByRole("button", { name: "Publish draft", exact: true });
+  await publish.click();
+  await checkWorkspaceWidths(page, "staff-publication-confirm", page.getByRole("button", { name: "Confirm publish", exact: true }), fixture("ARTIFACTS"));
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(publish).toBeFocused();
+  await publish.press("Enter");
   const intents: string[] = [];
   page.on("request", request => {
     if (request.method() === "POST" && new URL(request.url()).pathname === draft + "/publish") {
@@ -135,6 +143,7 @@ async function editAndPublishPassage(page: Page) {
   await expect(page.getByText(/Publication committed/)).toBeVisible();
   expect(intents).toHaveLength(1);
   await capture(page, "06-publication-recovery");
+  await checkWorkspaceWidths(page, "staff-publication-recovery", page.getByRole("button", { name: "Check receipt" }), fixture("ARTIFACTS"));
   return { stableId: String(stableId), editionId: String(editionId), paragraph: String(firstDraft.paragraphs[1].paragraphId) };
 }
 
@@ -199,6 +208,7 @@ async function editExercise(page: Page, passage: Awaited<ReturnType<typeof editA
   await expect(page.getByRole("heading", { name: "Exercise preview" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Preview group 1" }).getByText(prompt)).toBeVisible();
   await capture(page, "05-exercise-editor");
+  await checkWorkspaceWidths(page, "staff-exercise", page.getByRole("button", { name: "Save draft", exact: true }), fixture("ARTIFACTS"));
   await checkWidth(page, 390, 844, "exercise-390");
   await page.setViewportSize({ width: 1280, height: 900 });
   expect(historyReads).toEqual(["/api/v1/teacher/exercises/" + stableId + "/publications"]);
@@ -290,15 +300,18 @@ test("staff browser manages Catalog, drafts and publication under the real M1 se
   await page.reload();
   await expect(page.getByRole("heading", { name: "Staff dashboard" })).toBeVisible();
   await capture(page, "01-staff-dashboard");
+  await checkWorkspaceWidths(page, "staff-dashboard", page.getByRole("navigation", { name: "Staff navigation" }).getByRole("link", { name: "Dashboard" }), fixture("ARTIFACTS"));
 
   const nav = page.getByRole("navigation", { name: "Staff navigation" });
   await nav.getByRole("link", { name: "Courses" }).click();
   await expect(page.getByRole("heading", { name: "Courses", exact: true, level: 1 })).toBeVisible();
   const course = await createCatalog(page, "course", "Reading Foundations", "reading-foundations");
   await capture(page, "02-course-management");
+  await checkWorkspaceWidths(page, "staff-course", page.getByRole("button", { name: "New level", exact: true }), fixture("ARTIFACTS"));
   const level = await createCatalog(page, "level", "Intermediate", "intermediate");
   const lesson = await createCatalog(page, "lesson", "Finding the main idea", "main-idea");
   await capture(page, "03-lesson-navigation");
+  await checkWorkspaceWidths(page, "staff-lesson", page.getByLabel("Title", { exact: true }), fixture("ARTIFACTS"));
 
   const unauthorized = await page.request.patch(course.path, {
     headers: { "If-Match": course.tag },

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { checkWorkspaceWidths } from "../fixtures/m210-responsive";
 
 function id(key: string) {
   return createHash("md5").update("m25:" + key).digest("hex")
@@ -35,9 +36,14 @@ test("anonymous Student traverses Catalog and sees original Reading and Exercise
   await page.goto("/student");
   await expect(page.getByRole("navigation", { name: "Student navigation" })).toBeVisible();
   await screenshot(page, "01-student-home");
+  const artifacts = process.env.BASE_M27_ARTIFACTS;
+  if (!artifacts) throw new Error("Missing fixture evidence directory");
+  await checkWorkspaceWidths(page, "student-home", page.getByRole("navigation", { name: "Student navigation" }).getByRole("link", { name: "Courses", exact: true }), artifacts);
   const coursesLink = page.getByRole("navigation", { name: "Student navigation" }).getByRole("link", { name: "Courses", exact: true });
+  await page.keyboard.press("Tab");
   await coursesLink.focus();
   await expect(coursesLink).toBeFocused();
+  await expect(coursesLink).toHaveCSS("outline-style", "solid");
   await coursesLink.press("Enter");
   await expect(page.getByRole("heading", { name: "Courses", level: 1 })).toBeVisible();
   const resultsStatus = page.getByRole("status").filter({ hasText: /^\d+ results?\.$/ });
@@ -50,6 +56,7 @@ test("anonymous Student traverses Catalog and sees original Reading and Exercise
   expect(await resultsStatus.evaluate((element, initial) => element === initial, initialStatus)).toBe(true);
   await expect(page.getByRole("link", { name: "Empty course", exact: true })).toHaveCount(0);
   await screenshot(page, "02-course-search");
+  await checkWorkspaceWidths(page, "student-search", page.getByRole("searchbox", { name: "Search" }), artifacts);
   await course.click();
   await page.getByRole("link", { name: "Active level", exact: true }).click();
   await page.getByRole("link", { name: "Active lesson", exact: true }).click();
@@ -65,12 +72,14 @@ test("anonymous Student traverses Catalog and sees original Reading and Exercise
   }, "ViỆt đọc");
   expect(order).toBe(true);
   await screenshot(page, "03-lesson-reading");
+  await checkWorkspaceWidths(page, "student-lesson", passage, artifacts);
   await passage.click();
   await expect(page.getByRole("heading", { name: "ViỆt đọc", exact: true, level: 1 })).toBeVisible();
   await expect(page.getByText("m25-passage paragraph 1", { exact: true })).toBeVisible();
   await expect(page.getByText("m25-passage paragraph 2", { exact: true })).toBeVisible();
   await expect(page.getByText(/PRIVATE_.+SENTINEL/)).toHaveCount(0);
   await screenshot(page, "04-original-passage");
+  await checkWorkspaceWidths(page, "student-reading", page.getByRole("button", { name: "Exercises for this passage" }), artifacts);
   await page.getByRole("button", { name: "Exercises for this passage" }).click();
   await page.getByRole("link", { name: "m25-exercise first", exact: true }).click();
   await expect(page.getByRole("heading", { name: "m25-exercise first", exact: true, level: 1 })).toBeVisible();
@@ -79,6 +88,7 @@ test("anonymous Student traverses Catalog and sees original Reading and Exercise
   await expect(page.getByRole("button", { name: /start|submit/i })).toHaveCount(0);
   await expect(page.getByText(/PRIVATE_.+SENTINEL/)).toHaveCount(0);
   await screenshot(page, "05-exercise-information");
+  await checkWorkspaceWidths(page, "student-exercise", page.getByRole("heading", { name: "m25-exercise first", level: 1 }), artifacts);
 
   for (const width of [820, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });

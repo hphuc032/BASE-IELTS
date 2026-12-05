@@ -1,0 +1,84 @@
+/* Shared presentation tokens for the Staff and Student workspaces. */
+:root {
+  --brand-yellow: #f2e41e;
+  --brand-blue: #62a7ea;
+  --brand-navy: #0c1848;
+
+  --background: #f7f8fb;
+  --surface: #fff;
+  --surface-elevated: #fff;
+  --surface-muted: #edf1f8;
+  --surface-yellow: #fff8ba;
+  --surface-blue: #e3f1ff;
+  --surface-navy-hover: #223568;
+
+  --text-primary: var(--brand-navy);
+  --text-secondary: #405275;
+  --text-muted: #596780;
+  --text-on-yellow: var(--brand-navy);
+  --text-on-navy: #fff;
+  --text-link: #24519b;
+
+  --border: #d6deeb;
+  --border-strong: #7384a3;
+  --border-focus: #245bba;
+
+  --primary: var(--brand-yellow);
+  --primary-hover: #e4d51a;
+  --primary-foreground: var(--text-on-yellow);
+  --secondary: var(--surface);
+  --secondary-hover: var(--surface-muted);
+  --accent: var(--brand-blue);
+  --accent-foreground: var(--brand-navy);
+
+  --success: #176045;
+  --success-surface: #e6f5ed;
+  --warning: #754306;
+  --warning-surface: #fff1d7;
+  --danger: #8e2439;
+  --danger-surface: #fff0f2;
+  --info: #24519b;
+  --info-surface: var(--surface-blue);
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-reading: Georgia, "Times New Roman", serif;
+  --type-caption: .8125rem;
+  --type-body: 1rem;
+  --type-section: clamp(1.15rem, 1rem + .65vw, 1.5rem);
+  --type-title: clamp(1.85rem, 1.25rem + 2vw, 3.15rem);
+  --leading-ui: 1.55;
+  --leading-reading: 1.8;
+  --reading-measure: 66ch;
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --page-gutter: clamp(1rem, 3vw, 2.5rem);
+  --target-min: 2.75rem;
+
+  --radius-control: .55rem;
+  --radius-card: .9rem;
+  --radius-feature: 1.25rem;
+  --radius-pill: 999px;
+  --elevation-card: 0 2px 8px rgb(12 24 72 / 6%);
+  --elevation-overlay: 0 12px 28px rgb(12 24 72 / 18%);
+}
+
+:is(.staff-workspace, .student) :focus-visible {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--surface);
+  scroll-margin-block: var(--space-4);
+}
+
+@media (forced-colors: active) {
+  :is(.staff-workspace, .student) :focus-visible {
+    outline-color: Highlight;
+  }
+}

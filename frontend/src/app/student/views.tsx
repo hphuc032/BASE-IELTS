@@ -27,7 +27,7 @@ export function StudentShell({ route, children }: { route: Route; children: Reac
 
 export function StudentHome() {
   return <>
-    <header className="student-heading">
+    <header className="student-heading student-hero">
       <RouteTitle title="Student home" />
       <p>Explore IELTS courses, read published passages and browse available exercises.</p>
     </header>

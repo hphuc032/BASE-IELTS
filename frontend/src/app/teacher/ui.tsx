@@ -43,8 +43,10 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
   </ol></nav>;
 }
 
-export function Heading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
-  return <header className="staff-heading">
+export function Heading({ eyebrow, title, description, actions, className = "" }: {
+  eyebrow?: string; title: string; description?: string; actions?: ReactNode; className?: string;
+}) {
+  return <header className={["staff-heading", className].filter(Boolean).join(" ")}>
     <div>{eyebrow && <p className="staff-eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="staff-muted">{description}</p>}</div>
     {actions && <div className="staff-actions">{actions}</div>}
   </header>;

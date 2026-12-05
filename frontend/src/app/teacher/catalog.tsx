@@ -38,9 +38,9 @@ function CatalogList({ kind, parentId }: { kind: CatalogKind; parentId?: string 
     {list.value && (list.value.data.length ? <>
       <div className="staff-table"><table><thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Order</th></tr></thead><tbody>
         {list.value.data.map(row => <tr key={row.id}>
-          <td data-label="Name"><Link href={"/teacher/" + kind + "/" + row.id}>{label(row)}</Link><small>{row.slug ?? row.code}</small></td>
-          <td data-label="Status"><Badge value={row.status} /></td>
-          <td data-label="Order">{row.displayOrder}</td>
+          <td><Link href={"/teacher/" + kind + "/" + row.id}>{label(row)}</Link><small>{row.slug ?? row.code}</small></td>
+          <td><Badge value={row.status} /></td>
+          <td>{row.displayOrder}</td>
         </tr>)}
       </tbody></table></div>
       <Pagination page={list.value.page} move={setIndex} />

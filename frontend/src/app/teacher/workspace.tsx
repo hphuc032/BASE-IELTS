@@ -97,7 +97,7 @@ export default function Workspace({ path }: { path: string[] }) {
   }, [attempt]);
 
   if (state.status !== "ready") return <div className="staff-workspace staff-entry">
-    <Heading eyebrow="BASE IELTS" title="Staff workspace" description="Manage courses, Reading and Exercises." />
+    <Heading className="staff-home-heading" eyebrow="BASE IELTS" title="Staff workspace" description="Manage courses, Reading and Exercises." />
     {state.status === "loading" && <Loading />}
     {state.status === "guest" && <Card><h2>Sign in to continue</h2><p>Use your existing BASE IELTS staff account.</p><Link className="staff-button staff-primary" href="/account/login?next=/teacher">Staff sign-in</Link></Card>}
     {state.status === "forbidden" && <Card><Empty title="Staff access is unavailable">Ask your administrator to review your content permissions.</Empty><Link href="/account/profile">Open account</Link></Card>}
@@ -156,7 +156,7 @@ export default function Workspace({ path }: { path: string[] }) {
 function Dashboard({ counts }: { counts: Partial<Record<Surface, number>> }) {
   return <>
     <Breadcrumbs items={[{ label: "Workspace" }, { label: "Dashboard" }]} />
-    <Heading eyebrow="Content management" title="Staff dashboard" description="Explore and manage the content in your assigned scope." />
+    <Heading className="staff-home-heading" eyebrow="Content management" title="Staff dashboard" description="Explore and manage the content in your assigned scope." />
     <div className="staff-metrics">
       {surfaces.filter(item => counts[item.key] !== undefined).map(item => <Link key={item.key} href={"/teacher/" + item.key} className="staff-metric">
         <span className="staff-icon" aria-hidden="true">{item.letter}</span>
